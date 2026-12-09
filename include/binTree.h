@@ -86,7 +86,7 @@ struct var_t {
 union nodeVal {
     double        constVal;
     operations_e  opVal;
-    char         *varVal;
+    size_t        varVal;
 };
 
 struct calcNode_t {
