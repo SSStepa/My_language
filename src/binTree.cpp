@@ -163,8 +163,8 @@ errorStatus_e ReservedNodeDump(const binTreeNode_t *node, logFiles_t *logs)
     assert(logs);
     $INFO("starting loging node %p as an operator", node);
 
-    fprintf(logs -> graphvizFile, "N%p [shape=circle, label=\"%s\", fillcolor=\"#cd09d0\" color=\"#3c0367\"]\n", node, RESERVED_WORDS[NODE_RES].name);
-    LOG_PRINTF("op: %s", RESERVED_WORDS[NODE_RES].name);
+    fprintf(logs -> graphvizFile, "N%p [shape=circle, label=\"%s\", fillcolor=\"#cd09d0\" color=\"#3c0367\"]\n", node, RESERVED_WORDS_OUT[NODE_RES].name);
+    LOG_PRINTF("op: %s", RESERVED_WORDS_OUT[NODE_RES].name);
 
     $INFO("ending loging node %p as an operator", node);
     return OK;

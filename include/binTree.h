@@ -18,26 +18,62 @@ enum NodeType_e {
 
 enum reservedWords_e {
     TOK_UNDEF      = -1,
+
     TOK_ASSIGN         ,
     TOK_ADD            ,
     TOK_SUB            ,
     TOK_MULT           ,
     TOK_DIV            ,
+    
     TOK_BEGIN          ,
     TOK_END            ,
+
     TOK_LPAR           , 
     TOK_RPAR           , 
+
     TOK_IF             , 
     TOK_WHILE          , 
+
+    TOK_NEW_FUNC       ,
+    TOK_NEW_VAR        ,
+    TOK_CALL           ,
+    TOK_RET            ,
+
+    TOK_DIVIDE         ,
+
     TOK_BLANK          , 
     TOK_IDENTIFIER     ,
     TOK_NUM            ,
 };
 
-struct reservedWord_t {
-    reservedWords_e key;
-    const char     *name;
+struct reservedOut_t {
+    reservedWords_e   key;
+    const char *const name;
 };
+
+const reservedOut_t RESERVED_WORDS_OUT[] = {
+    {TOK_ASSIGN,   "="        },
+    {TOK_ADD,      "+"        },
+    {TOK_SUB,      "-"        },
+    {TOK_MULT,     "*"        },
+    {TOK_DIV,      "/"        },
+    {TOK_BEGIN,    "{"        },
+    {TOK_END,      "}"        },
+    {TOK_LPAR,     "("        },
+    {TOK_RPAR,     ")"        },
+    {TOK_IF,       "if"       },
+    {TOK_WHILE,    "while"    },
+    {TOK_NEW_FUNC, "def"      },
+    {TOK_NEW_VAR,  "var"      },
+    {TOK_CALL,     "call"     },
+    {TOK_RET,      "ret"      },
+    {TOK_DIVIDE,   ";"        },
+
+    {TOK_BLANK,  "раз"        },
+    {TOK_BLANK,  "раза"       },
+    {TOK_UNDEF, ""},
+};
+
 
 union nodeVal {
     double           constVal;
@@ -48,6 +84,9 @@ union nodeVal {
 struct Node_t {
     NodeType_e nodeType;
     nodeVal    nodeVal; 
+
+   size_t line;
+   char  *ptrToPlace;
 };
 
 typedef Node_t binTreeNodeVal_t;
@@ -66,7 +105,6 @@ struct binTreeNode_t {
    binTreeNodeVal_t val;
    binTreeNode_t   *left;
    binTreeNode_t   *right;
-
 
 };
 

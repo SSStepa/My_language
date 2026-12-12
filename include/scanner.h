@@ -7,7 +7,7 @@
 
 // -------------------------------- DSL -----------------------------------------------------
 #define NEW_TOK (&((tokensList -> tokensList)[*tokensAmount]))
-#define SYMB ((str -> str)[ind])
+#define SYMB ((inStr -> str)[ind])
 // -------------------------------- !DSL -----------------------------------------------------
 
 struct tokenList_t {
@@ -16,49 +16,57 @@ struct tokenList_t {
 };
 
 enum tokenSymbol_e {
-    LPAR_SYM     = '(',
-    RPAR_SYM     = ')',
-    UN_ADD_SYM   = '+',
-    UN_SUB_SYM   = '-',
-    NEW_LINE_SYM = '\n',
-    COMMENT_SYM  = '/',
+    LPAR_SYM       = '(',
+    RPAR_SYM       = ')',
+    UN_ADD_SYM     = '+',
+    UN_SUB_SYM     = '-',
+    NEW_LINE_SYM   = '\n',
+    COMMENT_SYM    = '/',
+    IN_COMMENT_SYM = '*',
+    DIVIDE_SYM     = ';',
+};
+
+struct reservedWord_t {
+    reservedWords_e   key;
+    const char *const name;
 };
 
 const reservedWord_t RESERVED_WORDS[] = {
-    {TOK_ASSIGN, "СЃРµР№С‡Р°СЃ"     },
-    {TOK_ADD,    "РІС‹СЃС‚СЂРµР»РёС‚СЊ" },
-    {TOK_SUB,    "СѓРїР°СЃС‚СЊ"     },
-    {TOK_MULT,   "РЅР°РїРёС‚СЊСЃСЏ"   },
-    {TOK_DIV,    "СѓРјРµСЂРµС‚СЊ"    },
-    {TOK_BEGIN,  "РєР°РјРµСЂР°"     },
-    {TOK_END,    "СЃРЅСЏС‚Рѕ"      },
-    {TOK_LPAR,   "("          },
-    {TOK_RPAR,   ")"          },
+    {TOK_ASSIGN,   "сейчас"              },
+    {TOK_ADD,      "стреляет"            },
+    {TOK_SUB,      "падает"              },
+    {TOK_MULT,     "прыгает"             },
+    {TOK_DIV,      "ранен"               },
+    {TOK_BEGIN,    "камера"              },
+    {TOK_END,      "снято"               },
+    {TOK_LPAR,     "("                   },
+    {TOK_RPAR,     ")"                   },
+    {TOK_IF,       "снимаем если"        },
+    {TOK_WHILE,    "будем снимать пока"  },
+    {TOK_NEW_FUNC, "новая сцена"         },
+    {TOK_NEW_VAR,  "актёр"               },
+    {TOK_CALL,     "как в сцене"         },
+    {TOK_RET,      "и того наснимали"    },
 
-    {TOK_BLANK,  "РЅР°"         },
-    {TOK_BLANK,  "РєР°Рє"        },
-    {TOK_BLANK,  "СЂР°Р·"        },
-    {TOK_BLANK,  "СЂР°Р·Р°"       },
-    {TOK_BLANK,  "РІ"          },
-    {TOK_BLANK,  "СЃС†РµРЅРµ"      },
+    {TOK_BLANK,  "раз"        },
+    {TOK_BLANK,  "раза"       },
     {TOK_UNDEF, ""},
 };
 
-errorStatus_e Scanner       (const char *inFileName, tokenList_t *inNodePtr);
+errorStatus_e Scanner       (const char *inFileName, tokenList_t *inNodePtr, string_t *inStr);
 
 errorStatus_e GetDataAndInit(const char *inFileName, tokenList_t *inNodePtr, string_t *inStr);
-errorStatus_e DtorData(string_t *inStr, tokenList_t *inTokensList, size_t tokensAmount);
+errorStatus_e DtorData(tokenList_t *inTokensList, size_t tokensAmount);
 errorStatus_e ReallocTokensList(tokenList_t *TokensList);
 
-errorStatus_e RaiseSyntaxError(string_t *str, size_t ind, size_t line, const char *message);
+errorStatus_e RaiseSyntaxErrorScanner(string_t *str, size_t ind, size_t line, const char *message);
 
 errorStatus_e SkipComment(string_t *str, size_t *ind, size_t *line);
 
-errorStatus_e AddSubToken(string_t *inStr, tokenList_t *tokensList, size_t *tokensAmount, size_t *ind);
 errorStatus_e NumberToken(string_t *inStr, tokenList_t *tokensList, size_t *tokensAmount, size_t *ind, size_t line);
-
-errorStatus_e ReservedToken(tokenList_t *tokensList, size_t *tokensAmount, reservedWords_e code);
+errorStatus_e ReservedToken(tokenList_t *tokensList, size_t *tokensAmount, reservedWords_e code, size_t line, char *ptrToConnect);
 errorStatus_e IdentifierToken(string_t *inStr, tokenList_t *tokensList, size_t *tokensAmount, size_t *ind, size_t line);
+errorStatus_e CheckIsIdReserved(char *buff, size_t step, string_t *inStr, tokenList_t *tokensList, size_t *tokensAmount, size_t *indPtr, size_t line);
 
 
 const int INIT_TOKENS_AMOUNT = 512;
