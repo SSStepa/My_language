@@ -7,94 +7,50 @@ const int COMMAND_MAX_LEN = 120;
 
 #define MAX_IN_NODE 10
 
-enum calcNodeType_e {
+enum NodeType_e {
     CONST_T,
     VAR_T,
-    OP_T
+    FUNC_T,
+    RESERVER_T,
+
+    ID_T,
 };
 
-enum operations_e {
-    OP_NULL = -1,
-    OP_ADD,
-    OP_MULT,
-    OP_SUB, 
-    OP_DIV,
-    OP_DEG,
-    OP_LOG,
-    OP_SIN,
-    OP_COS,
-    OP_TAN,
-    OP_COT,
-    OP_ASIN,
-    OP_ACOS,
-    OP_ATAN,
-    OP_ACOT,
-    OP_SH,
-    OP_CH,
-    OP_TH,
-    OP_CTH,
-    OP_ASH,
-    OP_ACH,
-    OP_ATH,
-    OP_ACTH
+enum reservedWords_e {
+    TOK_UNDEF      = -1,
+    TOK_ASSIGN         ,
+    TOK_ADD            ,
+    TOK_SUB            ,
+    TOK_MULT           ,
+    TOK_DIV            ,
+    TOK_BEGIN          ,
+    TOK_END            ,
+    TOK_LPAR           , 
+    TOK_RPAR           , 
+    TOK_IF             , 
+    TOK_WHILE          , 
+    TOK_BLANK          , 
+    TOK_IDENTIFIER     ,
+    TOK_NUM            ,
 };
 
-struct operation_t {
-    operations_e  opCode;
-    const char    *name;
-};
-
-const operation_t OPERATIONS[] = {
-    {OP_ADD,   "+"     },
-    {OP_MULT,  "*"     },
-    {OP_SUB,   "-"     },
-    {OP_DIV,   "/"     },
-    {OP_DEG,   "^"     },
-    {OP_LOG,   "log"   },
-    {OP_SIN,   "sin"   },
-    {OP_COS,   "cos"   },
-    {OP_TAN,   "tan"   },
-    {OP_COT,   "cot"   },
-    {OP_ASIN,  "asin"  },
-    {OP_ACOS,  "acos"  },
-    {OP_ATAN,  "atan"  },
-    {OP_ACOT,  "acot"  },
-    {OP_SH,    "sh"    },
-    {OP_CH,    "ch"    },
-    {OP_TH,    "th"    },
-    {OP_CTH,   "cth"   },
-    {OP_ASH,   "ash"   },
-    {OP_ACH,   "ach"   },
-    {OP_ATH,   "ath"   },
-    {OP_ACTH,  "acth"  },
-
-    {OP_NULL,  ""      },
-};
-
-const int VARS_AMOUNT = 3;
-enum vars_e {
-    VAR_X,
-    VAR_Y,
-    VAR_Z,
-};
-
-struct var_t {
-    vars_e     varCode;
-    const char name;
+struct reservedWord_t {
+    reservedWords_e key;
+    const char     *name;
 };
 
 union nodeVal {
-    double        constVal;
-    operations_e  opVal;
-    size_t        varVal;
+    double           constVal;
+    reservedWords_e  reservedVal;
+    char            *tokenVal;
 };
 
-struct calcNode_t {
-    calcNodeType_e nodeType;
-    nodeVal        nodeVal; 
+struct Node_t {
+    NodeType_e nodeType;
+    nodeVal    nodeVal; 
 };
 
-typedef calcNode_t binTreeNodeVal_t;
+typedef Node_t binTreeNodeVal_t;
 #define PRINTF_NODE_VAL ("%lg" (node -> val).nodeVal)
 
 //--------------------------- DSL ------------------------------------------
@@ -102,7 +58,7 @@ typedef calcNode_t binTreeNodeVal_t;
 #define NODE_T     (node -> val).nodeType
 #define NODE_CONST (node -> val).nodeVal.constVal
 #define NODE_VAR   (node -> val).nodeVal.varVal
-#define NODE_OP    (node -> val).nodeVal.opVal
+#define NODE_RES   (node -> val).nodeVal.reservedVal
 
 //--------------------------- !DSL ----------------------------------------
 
@@ -110,6 +66,8 @@ struct binTreeNode_t {
    binTreeNodeVal_t val;
    binTreeNode_t   *left;
    binTreeNode_t   *right;
+
+
 };
 
 struct binTree_t {
@@ -152,8 +110,8 @@ errorStatus_e TreeDump(const binTree_t *tree);
 errorStatus_e OutTreeInfo(const binTree_t *tree, logFiles_t *logs);
 
 errorStatus_e ConstNodeDump(const binTreeNode_t *node, logFiles_t *logs);
-errorStatus_e VarNodeDump(const binTreeNode_t *node, logFiles_t *logs);
-errorStatus_e OpNodeDump(const binTreeNode_t *node, logFiles_t *logs);
+errorStatus_e IdNodeDump(const binTreeNode_t *node, logFiles_t *logs);
+errorStatus_e ReservedNodeDump(const binTreeNode_t *node, logFiles_t *logs);
 
 /**
  * Recursive function to dump one node
