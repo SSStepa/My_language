@@ -1,24 +1,5 @@
 #include "../include/recDown.h"
 
-// int main()
-// {
-//     InitLogDir();
-
-//     const char *hah = "../../in.txt";
-
-//     string_t str = {};
-
-//     GetFileFull(hah, &str);
-
-//     binTree_t tree = {};
-
-//     GetGrammar(str.str, &tree.data);
-
-//     TreeDump(&tree);
-
-//     return 0;
-// }
-
 errorStatus_e GetGrammar(tokenList_t *tokensList, binTreeNode_t **node, char *lineStart)
 {
     assert(tokensList);
@@ -37,23 +18,12 @@ errorStatus_e GetGrammar(tokenList_t *tokensList, binTreeNode_t **node, char *li
     //     else RaiseSyntaxErrorDown(tokensList, node, &ind);
     // }
 
-    for (dataP.ind = 0; dataP.ind < tokensList -> len; (dataP.ind)++) {
+    dataP.ind = 0;
+    while (dataP.ind < tokensList -> len) {
+        RUN_COMMAND(GetBlock(tokensList, node, data), "NOT VALID BLOCK");
 
-        if (GetBlock(tokensList, node, data) == OK) {
-            while (*node != NULL && (*node) -> right != NULL)
-                node = &((*node) -> right);
-
-            if (*node != NULL) node = &((*node) -> right);
-        } else {
-            RUN_COMMAND(GetAssignment(tokensList, node, data), "PROBLEM WHILE GETTING EXPRESSION");
-
-            if (!CHECK_R(TOK_DIVIDE)) {
-                RaiseSyntaxErrorDown(tokensList, data, "no ; in the end of command");
-                return $ERR(WRIN, "NO ;");
-            }
-            TOKEN_L = *node;
-            *node   = TOKEN;
-            node    = &TOKEN_R;
+        while (*node != NULL) {
+            node = &((*node) -> right);
         }
     }
 
@@ -128,30 +98,130 @@ errorStatus_e GetBlock(tokenList_t *tokensList, binTreeNode_t **node, innerData_
         (data -> namesTable).availableScopes[((data -> namesTable).availableAmount)++] = data -> scope;
         (data -> ind)++;
 
-        for (;data -> ind < tokensList -> len && !CHECK_R(TOK_END); (data -> ind)++) {
-            RUN_COMMAND(GetAssignment(tokensList, node, data), "PROBLEM WHILE GETTING EXPRESSION");
+        if (CHECK_R(TOK_END)) {
+            RaiseSyntaxErrorDown(tokensList, data, "empty block is not allowed");
+            return $ERR(WRIN, "EMPTY BLOCK");
+        }
 
-            if (!CHECK_R(TOK_DIVIDE)) {
-                RaiseSyntaxErrorDown(tokensList, data, "no ; in the end of command");
-                return $ERR(WRIN, "NO ;");
-            }
-            TOKEN_L = *node;
-            *node   = TOKEN;
-            node    = &TOKEN_R;
+        while (data -> ind < tokensList -> len && !CHECK_R(TOK_END)) {
+            RUN_COMMAND(GetOperation(tokensList, node, data), "PROBLEM WHILE GETTING OPERATION");
+            node = &((*node) -> right);
         }
 
         if (CHECK_R(TOK_END)) {
+            (data -> ind)++;
             ((data -> namesTable).availableAmount)--;
             data -> scope = (data -> namesTable).availableScopes[(data -> namesTable).availableAmount - 1];
-
         } else {
             RaiseSyntaxErrorDown(tokensList, data, "no closing END for BEGIN");
             return $ERR(WRIN, "NO CLOSING END");
         }
-    } else return WRIN;
+    } else {
+        RUN_COMMAND(GetOperation(tokensList, node, data), "PROBLEM WHILE GETTING OPERATION");
+    }
 
     $INFO("ending parsing Block");
     return statusCode;
+}
+
+errorStatus_e GetOperation(tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data)
+{
+    assert(tokensList);
+    assert(node);
+    assert(data);
+    $INFO("starting parsing Operation");
+    errorStatus_e statusCode = OK;
+
+    if (CHECK_R(TOK_IF)) {
+        RUN_COMMAND(GetIf(tokensList, node, data), "PROBLEM WHILE GETTING IF");
+    } 
+    else if (CHECK_R(TOK_WHILE)) {
+        RUN_COMMAND(GetWhile(tokensList, node, data), "PROBLEM WHILE GETTING WHILE");
+    } 
+    else {
+        RUN_COMMAND(GetAssignment(tokensList, node, data), "PROBLEM WHILE GETTING ASSIGNMENT");
+
+        if (!CHECK_R(TOK_DIVIDE)) {
+            RaiseSyntaxErrorDown(tokensList, data, "no ; in the end of command");
+            return $ERR(WRIN, "NO ;");
+        }
+        TOKEN_L = *node;
+        *node   = TOKEN;
+        (data -> ind)++;
+    }
+
+    $INFO("ending parsing Operation");
+    return statusCode;
+}
+
+errorStatus_e GetIf(tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data)
+{
+    assert(tokensList);
+    assert(node);
+    assert(data);
+    $INFO("starting parsing If");
+    errorStatus_e statusCode = OK;
+
+    if (CHECK_R(TOK_IF)) {
+        *node = TOKEN;
+        (data -> ind)++;
+
+        if (!CHECK_R(TOK_LPAR)) {
+            RaiseSyntaxErrorDown(tokensList, data, "no If statement");
+            return $ERR(WRIN, "NO IF STATEMENT");
+        }
+        TOKEN_RES = TOK_DIVIDE;
+        TOKEN_L = *node;
+        *node = TOKEN;
+        (data -> ind)++;
+
+        RUN_COMMAND(GetExpression(tokensList, &((*node) -> left -> left), data), "PROBLEM WHILE GETTING IF EXPRESSION");
+        if (!CHECK_R(TOK_RPAR)) {
+            RaiseSyntaxErrorDown(tokensList, data, "no If statement");
+            return $ERR(WRIN, "NO IF STATEMENT");
+        }
+        (data -> ind)++;
+
+        RUN_COMMAND(GetBlock(tokensList, &((*node) -> left -> right), data), "PROBLEM WHILE PARSING IF BLOCK");
+
+        $INFO("ending parsing If");
+        return statusCode;
+    } else return WRIN;
+}
+        
+errorStatus_e GetWhile(tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data)
+{
+    assert(tokensList);
+    assert(node);
+    assert(data);
+    $INFO("starting parsing While");
+    errorStatus_e statusCode = OK;
+
+    if (CHECK_R(TOK_WHILE)) {
+        *node = TOKEN;
+        (data -> ind)++;
+
+        if (!CHECK_R(TOK_LPAR)) {
+            RaiseSyntaxErrorDown(tokensList, data, "no If statement");
+            return $ERR(WRIN, "NO IF STATEMENT");
+        }
+        TOKEN_RES = TOK_DIVIDE;
+        TOKEN_L = *node;
+        *node = TOKEN;
+        (data -> ind)++;
+
+        RUN_COMMAND(GetExpression(tokensList, &((*node) -> left -> left), data), "PROBLEM WHILE GETTING IF EXPRESSION");
+        if (!CHECK_R(TOK_RPAR)) {
+            RaiseSyntaxErrorDown(tokensList, data, "no If statement");
+            return $ERR(WRIN, "NO IF STATEMENT");
+        }
+        (data -> ind)++;
+
+        RUN_COMMAND(GetBlock(tokensList, &((*node) -> left -> right), data), "PROBLEM WHILE PARSING IF BLOCK");
+
+        $INFO("ending parsing While");
+        return statusCode;
+    } else return WRIN;
 }
 
 errorStatus_e GetAssignment(tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data)
@@ -349,7 +419,6 @@ errorStatus_e GetVariableType(tokenList_t *tokensList, binTreeNode_t **node, inn
             .name = name, 
             .scope = data -> scope, 
             .type = VAR_NAME,
-            .offset = (data -> offset)++,
 
         };
     } 

@@ -35,7 +35,6 @@ struct nameInfo_t {
     char       *name;
     size_t      scope;
     nameTypes_e type;
-    size_t      offset;
 
 };
 
@@ -51,7 +50,6 @@ struct innerData_t {
     size_t       ind;
     size_t       scope;
     size_t       maxScope;
-    size_t       offset;
     namesTable_t namesTable;
 
     char *lineStart;
@@ -59,7 +57,10 @@ struct innerData_t {
 
 errorStatus_e GetGrammar     (tokenList_t *tokensList, binTreeNode_t **node, char *lineStart);
 errorStatus_e GetBlock       (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
+errorStatus_e GetOperation   (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
 errorStatus_e GetAssignment  (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
+errorStatus_e GetIf          (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
+errorStatus_e GetWhile       (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
 errorStatus_e GetExpression  (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
 errorStatus_e GetTerm        (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
 errorStatus_e GetPrimary     (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
