@@ -113,9 +113,10 @@ errorStatus_e TreeNodeDump(const binTreeNode_t *node, logFiles_t *logs)
     RUN_COMMAND(TreeNodeDump(node -> left, logs), "PROBLEM WHILE PRINTING LEFT CHILD");
 
     switch(NODE_T) {
-        case CONST_T:                         ConstNodeDump      (node, logs);   break;
-        case VAR_T: case FUNC_T: case ID_T:   IdNodeDump         (node, logs);   break;
-        case RESERVER_T:                      ReservedNodeDump   (node, logs);   break;
+        case CONST_T:            ConstNodeDump      (node, logs);   break;
+        case VAR_T: case FUNC_T: VarNodeDump(node, logs);           break;
+        case ID_T:               IdNodeDump         (node, logs);   break;
+        case RESERVER_T:         ReservedNodeDump   (node, logs);   break;
         default:
             return $ERR(WRIN, "UNSUPPORTED NODE TYPE");
     }
@@ -148,10 +149,23 @@ errorStatus_e IdNodeDump(const binTreeNode_t *node, logFiles_t *logs)
 {
     assert(node);
     assert(logs);
-    $INFO("starting loging node %p as a var", node);
+    $INFO("starting loging node %p as a id", node);
 
     fprintf(logs -> graphvizFile, "N%p [shape=Mrecord, label=\"{%s}\", fillcolor=\"#3feb81\" color=\"#025a17\"]\n", node, (node -> val).nodeVal.tokenVal);
     LOG_PRINTF("id: %s",(node -> val).nodeVal.tokenVal);
+
+    $INFO("ending loging node %p as a id", node);
+    return OK;
+}
+
+errorStatus_e VarNodeDump(const binTreeNode_t *node, logFiles_t *logs)
+{
+    assert(node);
+    assert(logs);
+    $INFO("starting loging node %p as a var", node);
+
+    fprintf(logs -> graphvizFile, "N%p [shape=Mrecord, label=\"{%zu}\", fillcolor=\"#3feb81\" color=\"#025a17\"]\n", node, (node -> val).nodeVal.tableIndVal);
+    LOG_PRINTF("id: %zu",(node -> val).nodeVal.tableIndVal);
 
     $INFO("ending loging node %p as a var", node);
     return OK;

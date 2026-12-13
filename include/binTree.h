@@ -234,4 +234,6 @@ errorStatus_e AddNodeToTree(binTreeNode_t **ptrToConnect, char **ptrToRead, bool
 errorStatus_e GetNodeVal(binTreeNodeVal_t *outVal, char **ptrToRead, bool *varsExistList);
 bool CheckSymbolAndMove(char **ptrLineToCheck, char Symbol);
 
+errorStatus_e VarNodeDump(const binTreeNode_t *node, logFiles_t *logs);
+
 #endif

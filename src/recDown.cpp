@@ -19,16 +19,17 @@
 //     return 0;
 // }
 
-errorStatus_e GetGrammar(tokenList_t *tokensList, binTreeNode_t **node)
+errorStatus_e GetGrammar(tokenList_t *tokensList, binTreeNode_t **node, char *lineStart)
 {
     assert(tokensList);
     assert(node);
+    assert(lineStart);
     $INFO("starting Grammar");
     errorStatus_e statusCode = OK;
 
     innerData_t dataP = {};
     innerData_t *data = &dataP;
-    RUN_COMMAND(InitInnerData(&dataP), "PROBLEM WHILE INNER DATA INIT");
+    RUN_COMMAND(InitInnerData(&dataP, lineStart), "PROBLEM WHILE INNER DATA INIT");
 
 
     // for (size_t ind = 0; ind < tokensList -> len; ind++) {
@@ -38,30 +39,46 @@ errorStatus_e GetGrammar(tokenList_t *tokensList, binTreeNode_t **node)
 
     for (dataP.ind = 0; dataP.ind < tokensList -> len; (dataP.ind)++) {
 
-        RUN_COMMAND(GetExpression(tokensList, node, data), "PROBLEM WHILE GETTING EXPRESSION");
+        if (GetBlock(tokensList, node, data) == OK) {
+            while (*node != NULL && (*node) -> right != NULL)
+                node = &((*node) -> right);
 
-        if (!CHECK_R(TOK_DIVIDE)) {
-            RaiseSyntaxErrorDown(tokensList, data, "no ; in the end of command");
-            return $ERR(WRIN, "NO ;");
+            if (*node != NULL) node = &((*node) -> right);
+        } else {
+            RUN_COMMAND(GetAssignment(tokensList, node, data), "PROBLEM WHILE GETTING EXPRESSION");
+
+            if (!CHECK_R(TOK_DIVIDE)) {
+                RaiseSyntaxErrorDown(tokensList, data, "no ; in the end of command");
+                return $ERR(WRIN, "NO ;");
+            }
+            TOKEN_L = *node;
+            *node   = TOKEN;
+            node    = &TOKEN_R;
         }
-        TOKEN_L = *node;
-        *node   = TOKEN;
-        node    = &TOKEN_R;
     }
 
     $INFO("ending Grammar");
     return statusCode;
 }
 
-errorStatus_e InitInnerData(innerData_t *data)
+errorStatus_e InitInnerData(innerData_t *data, char *lineStart)
 {
     assert(data);
+    assert(lineStart);
 
     (data -> namesTable).namesTable = (nameInfo_t *) calloc(INIT_NAMES_TABLE_CAPACITY, sizeof(nameInfo_t));
     if (!(data -> namesTable).namesTable) {
         return $ERR(NOMEM, "NOT ENOUGH MEMORY TO GET VARS NAME TABLE");
     }
     (data -> namesTable).len = INIT_NAMES_TABLE_CAPACITY;
+
+    (data -> namesTable).availableScopes = (size_t *) calloc(SCOPES_AMOUNT, sizeof(size_t));
+    if (!(data -> namesTable).availableScopes) {
+        return $ERR(NOMEM, "NOT ENOUGH MEMORY TO GET SCOPES TABLE");
+    }
+    (data -> namesTable).availableAmount += 1;
+
+    data -> lineStart = lineStart;
 
     return OK;
 }
@@ -97,6 +114,79 @@ errorStatus_e InitInnerData(innerData_t *data)
 //     $INFO("ending parsing Function");
 //     return OK;
 // }
+
+errorStatus_e GetBlock(tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data)
+{
+    assert(tokensList);
+    assert(node);
+    assert(data);
+    $INFO("starting parsing Block");
+    errorStatus_e statusCode = OK;
+
+    if (CHECK_R(TOK_BEGIN)) {
+        data -> scope = ++(data -> maxScope);
+        (data -> namesTable).availableScopes[((data -> namesTable).availableAmount)++] = data -> scope;
+        (data -> ind)++;
+
+        for (;data -> ind < tokensList -> len && !CHECK_R(TOK_END); (data -> ind)++) {
+            RUN_COMMAND(GetAssignment(tokensList, node, data), "PROBLEM WHILE GETTING EXPRESSION");
+
+            if (!CHECK_R(TOK_DIVIDE)) {
+                RaiseSyntaxErrorDown(tokensList, data, "no ; in the end of command");
+                return $ERR(WRIN, "NO ;");
+            }
+            TOKEN_L = *node;
+            *node   = TOKEN;
+            node    = &TOKEN_R;
+        }
+
+        if (CHECK_R(TOK_END)) {
+            ((data -> namesTable).availableAmount)--;
+            data -> scope = (data -> namesTable).availableScopes[(data -> namesTable).availableAmount - 1];
+
+        } else {
+            RaiseSyntaxErrorDown(tokensList, data, "no closing END for BEGIN");
+            return $ERR(WRIN, "NO CLOSING END");
+        }
+    } else return WRIN;
+
+    $INFO("ending parsing Block");
+    return statusCode;
+}
+
+errorStatus_e GetAssignment(tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data)
+{
+    assert(tokensList);
+    assert(node);
+    assert(data);
+    $INFO("starting parsing Assignment");
+    errorStatus_e statusCode = OK;
+
+    bool isDeclaration = false;
+    if (CHECK_R(TOK_NEW_VAR)) {
+        RUN_COMMAND(GetVariableType(tokensList, node, data), "PROBLEM WHILE GETTING VAR TYPE");
+        node = &((*node) -> left);
+        isDeclaration = true;
+    }
+    binTreeNode_t **dummyNode = node;
+
+    if (isDeclaration || (TOK_TYPE == ID_T && CHECK_R_NEXT(TOK_ASSIGN))) {
+        RUN_COMMAND(GetVariable(tokensList, dummyNode, data), "PROBLEM WHILE GETTING VAR");
+
+        if (!CHECK_R(TOK_ASSIGN)) {
+            RaiseSyntaxErrorDown(tokensList, data, "no initialization for var");
+            return $ERR(WRIN, "UNINIT VAR");
+        }
+        TOKEN_L = *dummyNode;
+        *node = TOKEN;
+        dummyNode = &TOKEN_R;
+        (data -> ind)++;
+    }
+    RUN_COMMAND(GetExpression(tokensList, dummyNode, data), "PROBLEM WHILE GETTING EXPRESSION");
+
+    $INFO("ending parsing Assignment");
+    return statusCode;
+}
 
 errorStatus_e GetExpression(tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data)
 {
@@ -234,14 +324,63 @@ errorStatus_e GetVariable(tokenList_t *tokensList, binTreeNode_t **node, innerDa
     return $ERR(WRIN, "UNDECLARED VARIABLE");
 }
 
+errorStatus_e GetVariableType(tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data)
+{
+    assert(tokensList);
+    assert(node);
+    assert(data);
+    $INFO("starting parsing Variable type");
+    errorStatus_e statusCode = OK;
+
+    if (CHECK_R(TOK_NEW_VAR)) {
+        *node = TOKEN;
+        (data -> ind)++;
+
+        for (size_t i = 0; i < (data -> namesTable).amount; i++) {
+            nameInfo_t *entry = &(data -> namesTable).namesTable[i];
+            if (entry -> scope == data -> scope && strcmp(entry -> name, TOKEN_T) == 0 && entry -> type == VAR_NAME) {
+                RaiseSyntaxErrorDown(tokensList, data, "reinit of var");
+                return $ERR(WRIN, "REINIT OF VAR");
+            }
+        }
+        char *name = strdup(TOKEN_T);
+        
+        (data -> namesTable).namesTable[((data -> namesTable).amount)++] = {
+            .name = name, 
+            .scope = data -> scope, 
+            .type = VAR_NAME,
+            .offset = (data -> offset)++,
+
+        };
+    } 
+    else return WRIN;
+
+    $INFO("ending parsing Variable type");
+    return statusCode;
+}
+
 errorStatus_e RaiseSyntaxErrorDown(tokenList_t *tokensList, innerData_t *data, const char *message)
 {
     assert(tokensList);
     assert(data);
 
-    printf(RED "ERROR" COLOR_RESET " IN LINE %zu: %s \n %.10s  \n", (TOKEN -> val).line, message, (TOKEN -> val).ptrToPlace);
-    printf(RED "^" COLOR_RESET);
+    const char *place = (TOKEN -> val).ptrToPlace;
+
+    size_t step = 0;
+    while (place - step - 1 > data -> lineStart && *(place - step - 1) != '\n') {
+        step++;
+    }
+
+    const char *lineStart = place - step;
+    size_t lineLen = strcspn(lineStart, "\n");
+
+    printf(RED "ERROR" COLOR_RESET " IN LINE %zu: %s\n %.*s\n ",
+           (TOKEN -> val).line + 1, message, (int) lineLen, lineStart);
+
+    for (size_t i = 0; i < step; i++) {
+        putchar(' ');
+    }
+    printf(RED "^\n" COLOR_RESET);
 
     return OK;
-
 }

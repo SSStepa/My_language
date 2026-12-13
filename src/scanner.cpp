@@ -17,7 +17,7 @@ int main()
 
     binTree_t tree = {};
 
-    GetGrammar(&tokensList, &(tree.data));
+    GetGrammar(&tokensList, &(tree.data), str.str);
 
     TreeDump(&tree);
 
@@ -59,7 +59,6 @@ errorStatus_e Scanner(const char *inFileName, tokenList_t *inTokensList, string_
     }
 
     RUN_COMMAND(DtorData(inTokensList, tokensAmount), "PROBLEM WHILE DTOR SCANNER DATA");
-    
     $INFO("ending scaning(lexical analyze)");
     return statusCode;
 }
@@ -225,7 +224,7 @@ errorStatus_e IdentifierToken(string_t *inStr, tokenList_t *tokensList, size_t *
     ind += step;
     char *idCopy = strdup(buff); 
     if (!idCopy) return $ERR(NOMEM, "NOT ENOUGH MEMORY FOR ID");
-    RUN_COMMAND(TreeNodeCreate({.nodeType = ID_T, .nodeVal = {.tokenVal = idCopy}}, NEW_TOK), 
+    RUN_COMMAND(TreeNodeCreate({.nodeType = ID_T, .nodeVal = {.tokenVal = idCopy}, .line = line, .ptrToPlace = &SYMB}, NEW_TOK), 
     "PROBLEM WHILE CREATING IDENTIFIER NODE");
     
     (*tokensAmount)++;
