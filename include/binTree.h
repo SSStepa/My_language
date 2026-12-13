@@ -46,9 +46,39 @@ enum reservedWords_e {
     TOK_NUM            ,
 };
 
+union nodeVal {
+    double           constVal;
+    reservedWords_e  reservedVal;
+    char            *tokenVal;
+    size_t           tableIndVal;
+};
+
+struct Node_t {
+    NodeType_e nodeType;
+    nodeVal    nodeVal; 
+
+   size_t line;
+   char  *ptrToPlace;
+};
+
+typedef Node_t binTreeNodeVal_t;
+#define PRINTF_NODE_VAL ("%lg" (node -> val).nodeVal)
+
+struct binTreeNode_t {
+   binTreeNodeVal_t val;
+   binTreeNode_t   *left;
+   binTreeNode_t   *right;
+
+};
+
 struct reservedOut_t {
     reservedWords_e   key;
     const char *const name;
+};
+
+struct tokenList_t {
+    binTreeNode_t **tokensList;
+    size_t         len;
 };
 
 const reservedOut_t RESERVED_WORDS_OUT[] = {
@@ -74,24 +104,6 @@ const reservedOut_t RESERVED_WORDS_OUT[] = {
     {TOK_UNDEF, ""},
 };
 
-
-union nodeVal {
-    double           constVal;
-    reservedWords_e  reservedVal;
-    char            *tokenVal;
-};
-
-struct Node_t {
-    NodeType_e nodeType;
-    nodeVal    nodeVal; 
-
-   size_t line;
-   char  *ptrToPlace;
-};
-
-typedef Node_t binTreeNodeVal_t;
-#define PRINTF_NODE_VAL ("%lg" (node -> val).nodeVal)
-
 //--------------------------- DSL ------------------------------------------
 
 #define NODE_T     (node -> val).nodeType
@@ -101,12 +113,7 @@ typedef Node_t binTreeNodeVal_t;
 
 //--------------------------- !DSL ----------------------------------------
 
-struct binTreeNode_t {
-   binTreeNodeVal_t val;
-   binTreeNode_t   *left;
-   binTreeNode_t   *right;
 
-};
 
 struct binTree_t {
     binTreeNode_t *data;

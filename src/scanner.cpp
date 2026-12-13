@@ -15,6 +15,12 @@ int main()
 
     Scanner(inFile, &tokensList, &str);
 
+    binTree_t tree = {};
+
+    GetGrammar(&tokensList, &(tree.data));
+
+    TreeDump(&tree);
+
     return OK;
 }
 
@@ -53,15 +59,7 @@ errorStatus_e Scanner(const char *inFileName, tokenList_t *inTokensList, string_
     }
 
     RUN_COMMAND(DtorData(inTokensList, tokensAmount), "PROBLEM WHILE DTOR SCANNER DATA");
-
-    for (int i = 0; i < tokensAmount - 1; i++) {
-        (inTokensList -> tokensList[i])->right = (inTokensList -> tokensList[i + 1]);
-    }
-
-    binTree_t tree = {};
-    tree.data = (inTokensList -> tokensList[0]);
-    TreeDump(&tree);
-
+    
     $INFO("ending scaning(lexical analyze)");
     return statusCode;
 }

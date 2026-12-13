@@ -3,17 +3,13 @@
 
 #include "basic.h"
 #include "binTree.h"
+#include "recDown.h"
 
 
 // -------------------------------- DSL -----------------------------------------------------
 #define NEW_TOK (&((tokensList -> tokensList)[*tokensAmount]))
 #define SYMB ((inStr -> str)[ind])
 // -------------------------------- !DSL -----------------------------------------------------
-
-struct tokenList_t {
-    binTreeNode_t **tokensList;
-    size_t         len;
-};
 
 enum tokenSymbol_e {
     LPAR_SYM       = '(',
