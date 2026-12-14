@@ -2,4 +2,4 @@
 *.exe
 logs/
 .vscode/
-in.txt
+tree.txt

@@ -231,3 +231,84 @@ bool CheckSymbolAndMove(char **ptrLineToCheck, char Symbol)
 
     return true;
 }
+
+errorStatus_e OutTreeIntoFile(binTreeNode_t *node, FILE *outFile, nameInfo_t *table)
+{
+    assert(outFile);
+    assert(table);
+
+    if (!node) {
+        fprintf(outFile, "(nil)");
+        return OK;
+    }
+    
+    fprintf(outFile, "(");
+
+    switch (NODE_T)
+    {
+    case CONST_T:
+        fprintf(outFile, "%lg", NODE_CONST);
+        break;
+    case RESERVER_T:
+        fprintf(outFile, "%s", RESERVED_WORDS_OUT[NODE_RES].name);
+        break;
+    case FUNC_T: case VAR_T:
+        fprintf(outFile, "%s", table[NODE_IND].name);
+        break;
+    default:
+        return $ERR(WRIN, "UNSUPORTED IN TYPE");
+    }
+
+    OutTreeIntoFile(node -> left,  outFile, table);
+    OutTreeIntoFile(node -> right, outFile, table);
+
+    fprintf(outFile, ")");
+
+    return OK;
+}
+
+errorStatus_e GetTreeFromStr(binTreeNode_t **node, char **linePtr)
+{
+    assert(linePtr);
+
+    int step = 0;
+    if (!CheckSymbolAndMove(linePtr, '(')) return WRIN;
+
+    if (strncmp("nil", *linePtr, 3) == 0) {
+        *linePtr += 3;
+        if (!CheckSymbolAndMove(linePtr, ')')) return WRIN;
+        return OK;
+    }
+
+    double val = 0;
+    if (sscanf(*linePtr, "%lg%n", &val, &step) == 1) {
+        *linePtr += step;
+        TreeNodeCreate({.nodeType = CONST_T, .nodeVal = {.constVal = val}}, node);
+    }
+    else {
+        char buff[BUFF_NODE_SIZE + 1] = {};
+        sscanf(*linePtr, "%" NUM_TO_STR(BUFF_NODE_SIZE) "[^(]%n", buff, &step);
+        *linePtr += step;
+        int i = 0;
+        while (RESERVED_WORDS_OUT[i].key != TOK_UNDEF) {
+            if (strcmp(buff, RESERVED_WORDS_OUT[i].name) == 0) {
+                TreeNodeCreate({.nodeType = RESERVER_T, .nodeVal = {.reservedVal = RESERVED_WORDS_OUT[i].key}}, node);
+                break;
+            }
+            i++;
+        }
+        if (RESERVED_WORDS_OUT[i].key == TOK_UNDEF) {
+            char *name = strdup(buff);
+            if (!name) return $ERR(NOMEM, "NOT ENOUGH MEMORY");
+            TreeNodeCreate({.nodeType = ID_T, .nodeVal = {.tokenVal = name}}, node);
+        }
+    }
+
+
+    GetTreeFromStr(&((*node) -> left ), linePtr);
+    GetTreeFromStr(&((*node) -> right), linePtr);
+
+    if (!CheckSymbolAndMove(linePtr, ')')) return WRIN;
+
+    return OK;
+}

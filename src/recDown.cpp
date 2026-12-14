@@ -1,19 +1,17 @@
 #include "../include/recDown.h"
 
-errorStatus_e GetGrammar(tokenList_t *tokensList, binTreeNode_t **node, char *lineStart)
+errorStatus_e GetGrammar(tokenList_t *tokensList, binTreeNode_t **node, char *lineStart, innerData_t *data)
 {
     assert(tokensList);
     assert(node);
     assert(lineStart);
+    assert(data);
     $INFO("starting Grammar");
     errorStatus_e statusCode = OK;
 
-    innerData_t dataP = {};
-    innerData_t *data = &dataP;
-    RUN_COMMAND(InitInnerData(&dataP, lineStart), "PROBLEM WHILE INNER DATA INIT");
+    RUN_COMMAND(InitInnerData(data, lineStart), "PROBLEM WHILE INNER DATA INIT");
 
-    dataP.ind = 0;
-    while (dataP.ind < tokensList -> len) {
+    while (data -> ind < tokensList -> len) {
         RUN_COMMAND(GetFunctionType(tokensList, node, data), "NOT VALID BLOCK");
 
         while (*node != NULL) {
@@ -29,6 +27,8 @@ errorStatus_e InitInnerData(innerData_t *data, char *lineStart)
 {
     assert(data);
     assert(lineStart);
+
+    data -> ind = 0;
 
     (data -> namesTable).namesTable = (nameInfo_t *) calloc(INIT_NAMES_TABLE_CAPACITY, sizeof(nameInfo_t));
     if (!(data -> namesTable).namesTable) {

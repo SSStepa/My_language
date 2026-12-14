@@ -1,28 +1,5 @@
 #include "../include/scanner.h"
 #include <ctype.h>
-#include <windows.h>
-
-int main()
-{
-    SetConsoleCP(1251);       
-    SetConsoleOutputCP(1251); 
-
-    InitLogDir();
-
-    tokenList_t tokensList = {};
-    const char *inFile = "../../in.txt";
-    string_t str = {};
-
-    Scanner(inFile, &tokensList, &str);
-
-    binTree_t tree = {};
-
-    GetGrammar(&tokensList, &(tree.data), str.str);
-
-    TreeDump(&tree);
-
-    return OK;
-}
 
 errorStatus_e Scanner(const char *inFileName, tokenList_t *inTokensList, string_t *inStr)
 {

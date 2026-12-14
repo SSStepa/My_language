@@ -26,26 +26,6 @@ const int MAX_VAR_NAME_LEN = 20;
 const int INIT_NAMES_TABLE_CAPACITY = 20;
 const int SCOPES_AMOUNT = 10;
 
-enum nameTypes_e {
-    FUNC_NAME,
-    VAR_NAME,
-};
-
-struct nameInfo_t {
-    char       *name;
-    size_t      scope;
-    nameTypes_e type;
-
-};
-
-struct namesTable_t {
-    nameInfo_t *namesTable;
-    size_t      amount;
-    size_t     *availableScopes;
-    size_t      availableAmount;
-    size_t      len;
-};
-
 struct innerData_t {
     size_t       ind;
     size_t       scope;
@@ -55,7 +35,7 @@ struct innerData_t {
     char *lineStart;
 };
 
-errorStatus_e GetGrammar       (tokenList_t *tokensList, binTreeNode_t **node, char *lineStart);
+errorStatus_e GetGrammar       (tokenList_t *tokensList, binTreeNode_t **node, char *lineStart, innerData_t *data);
 errorStatus_e GetFunctionType  (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
 errorStatus_e GetFunctionName  (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
 errorStatus_e GetFunctionArgs  (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);

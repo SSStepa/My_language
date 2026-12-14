@@ -110,7 +110,7 @@ const reservedOut_t RESERVED_WORDS_OUT[] = {
 
 #define NODE_T     (node -> val).nodeType
 #define NODE_CONST (node -> val).nodeVal.constVal
-#define NODE_VAR   (node -> val).nodeVal.varVal
+#define NODE_IND   (node -> val).nodeVal.tableIndVal
 #define NODE_RES   (node -> val).nodeVal.reservedVal
 
 //--------------------------- !DSL ----------------------------------------
@@ -125,6 +125,26 @@ struct binTree_t {
 
         binTreeNode_t *ptrToLastUsedNode;
     )
+};
+
+enum nameTypes_e {
+    FUNC_NAME,
+    VAR_NAME,
+};
+
+struct nameInfo_t {
+    char       *name;
+    size_t      scope;
+    nameTypes_e type;
+
+};
+
+struct namesTable_t {
+    nameInfo_t *namesTable;
+    size_t      amount;
+    size_t     *availableScopes;
+    size_t      availableAmount;
+    size_t      len;
 };
 
 /**
@@ -238,4 +258,8 @@ bool CheckSymbolAndMove(char **ptrLineToCheck, char Symbol);
 
 errorStatus_e VarNodeDump(const binTreeNode_t *node, logFiles_t *logs);
 
+#define BUFF_NODE_SIZE 63
+
+errorStatus_e OutTreeIntoFile(binTreeNode_t *node, FILE *outFile, nameInfo_t *table);
+errorStatus_e GetTreeFromStr(binTreeNode_t **node, char **line);
 #endif
