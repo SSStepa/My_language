@@ -12,15 +12,9 @@ errorStatus_e GetGrammar(tokenList_t *tokensList, binTreeNode_t **node, char *li
     innerData_t *data = &dataP;
     RUN_COMMAND(InitInnerData(&dataP, lineStart), "PROBLEM WHILE INNER DATA INIT");
 
-
-    // for (size_t ind = 0; ind < tokensList -> len; ind++) {
-    //     if      (GetFunction    (tokensList, node, &ind) == OK) continue;
-    //     else RaiseSyntaxErrorDown(tokensList, node, &ind);
-    // }
-
     dataP.ind = 0;
     while (dataP.ind < tokensList -> len) {
-        RUN_COMMAND(GetBlock(tokensList, node, data), "NOT VALID BLOCK");
+        RUN_COMMAND(GetFunctionType(tokensList, node, data), "NOT VALID BLOCK");
 
         while (*node != NULL) {
             node = &((*node) -> right);
@@ -53,37 +47,180 @@ errorStatus_e InitInnerData(innerData_t *data, char *lineStart)
     return OK;
 }
 
-// errorStatus_e GetFunction(tokenList_t *tokensList, binTreeNode_t **node, size_t *ind)
-// {
-//     assert(tokensList);
-//     assert(node);
-//     assert(ind);
-//     $INFO("starting parsing Function");
-//     errorStatus_e statusCode = OK;
+errorStatus_e GetFunctionType(tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data)
+{
+    assert(tokensList);
+    assert(node);
+    assert(data);
+    $INFO("starting parsing Function type");
+    errorStatus_e statusCode = OK;
 
-//     if (TOK_TYPE == RESERVER_T && TOKEN_R == TOK_NEW_FUNC) {
-//         *node = TOKEN;
-//         (*ind)++;
-//     } else WRIN;
+    if (!CHECK_R(TOK_NEW_FUNC)) return WRIN;
 
+    *node = TOKEN;
+    (data -> ind)++;
+    if (TOK_TYPE != ID_T) {
+        RaiseSyntaxErrorDown(tokensList, data, "func name expected");
+        return $ERR(WRIN, "FUNC NAME EXPECTED");
+    }
+
+    for (size_t i = 0; i < (data -> namesTable).amount; i++) {
+        nameInfo_t *entry = &(data -> namesTable).namesTable[i];
+        if (entry -> scope == 0 && entry -> type == FUNC_NAME && strcmp(entry -> name, TOKEN_T) == 0) {
+            RaiseSyntaxErrorDown(tokensList, data, "reinit of func");
+            return $ERR(WRIN, "REINIT OF VAR");
+        }
+    }
+    char *name = strdup(TOKEN_T);
     
+    (data -> namesTable).namesTable[((data -> namesTable).amount)++] = {
+        .name  = name, 
+        .scope = 0,
+        .type  = FUNC_NAME,
+    };
+
+    RUN_COMMAND(GetFunctionName(tokensList, &((*node) -> left), data), "PROBLEM WHILE GETTING FUNCTION NAME");
+
+     data -> scope = ++(data -> maxScope);
+    (data -> namesTable).availableScopes[((data -> namesTable).availableAmount)++] = data -> scope;
+
+    RUN_COMMAND(GetFunctionArgs(tokensList, &((*node) -> left -> left  ), data), "PROBLEM WHILE GETTING FUNCTION ARGS");
+    RUN_COMMAND(GetFunctionBody(tokensList, &((*node) -> left  -> right), data), "PROBLEM WHILE GETTING FUNCTION BODY");
     
-//     $INFO("ending parsing Function");
-//     return statusCode;
-// }
 
-// errorStatus_e GetFunctionType(tokenList_t *tokensList, binTreeNode_t **node, size_t *ind)
-// {
-//     assert(tokensList);
-//     assert(node);
-//     assert(ind);
-//     $INFO("starting parsing Function");
-//     errorStatus_e statusCode = OK;
+    data -> scope = 0;
+    ((data -> namesTable).availableAmount)--;
+    
+    $INFO("ending parsing Function type");
+    return statusCode;
+}
 
+errorStatus_e GetFunctionName(tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data)
+{
+    assert(tokensList);
+    assert(node);
+    assert(data);
+    $INFO("starting parsing Function name");
+    errorStatus_e statusCode = OK;
 
-//     $INFO("ending parsing Function");
-//     return OK;
-// }
+    if (TOK_TYPE != ID_T) {
+        RaiseSyntaxErrorDown(tokensList, data, "function name expected");
+        return $ERR(WRIN, "FUNC NAME EXPECTED");
+    }
+
+    for (size_t i = 0; i < (data -> namesTable).amount; i++) {
+        nameInfo_t *entry = &(data -> namesTable).namesTable[i];
+
+        if (entry -> scope == 0 && entry -> type == FUNC_NAME && strcmp(entry -> name, TOKEN_T) == 0) {
+            TOK_TYPE = FUNC_T;
+            free(TOKEN_T);
+            TOKEN_IND = i; 
+
+            *node = TOKEN;
+            (data -> ind)++;
+
+            $INFO("ending parsing Function name");
+            return statusCode;
+        }
+    }
+
+    RaiseSyntaxErrorDown(tokensList, data, "function was not declared");
+    return $ERR(WRIN, "UNDECLARED FUNCTION");
+}
+
+errorStatus_e GetFunctionArgs(tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data)
+{
+    assert(tokensList);
+    assert(node);
+    assert(data);
+    $INFO("starting parsing Function args");
+    errorStatus_e statusCode = OK;
+
+    if (!CHECK_R(TOK_LPAR)) {
+        RaiseSyntaxErrorDown(tokensList, data, "no '(' in func definition");
+        return $ERR(WRIN, "NO (");
+    }
+    (data -> ind)++;
+
+    while(CHECK_R(TOK_NEW_VAR)) {
+        RUN_COMMAND(GetVariableType(tokensList,    node,             data), "PROBLEM WHILE GETTING VAR TYPE");
+        RUN_COMMAND(GetVariable    (tokensList, &((*node) -> left), data), "PROBLEM WHILE GETTING VAR NAME");
+        node = &((*node) -> right);
+        if (!CHECK_R(TOK_COMMA))
+            break;
+        (data -> ind)++;
+    }
+
+    if (!CHECK_R(TOK_RPAR)) {
+        RaiseSyntaxErrorDown(tokensList, data, "no ')' in func definition");
+        return $ERR(WRIN, "NO )");
+    }
+    (data -> ind)++;
+
+    $INFO("ending parsing Function args");
+    return statusCode;
+}
+
+errorStatus_e GetFunctionBody(tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data)
+{
+    assert(tokensList);
+    assert(node);
+    assert(data);
+    $INFO("starting parsing Function body");
+    errorStatus_e statusCode = OK;
+
+    if (!CHECK_R(TOK_BEGIN)) {
+        RaiseSyntaxErrorDown(tokensList, data, "no opening for func body");
+        return $ERR(WRIN, "NO OPENING FOR FUNC BODY");
+    }
+    (data -> ind)++;
+
+    while (!CHECK_R(TOK_RET) && !CHECK_R(TOK_END)) {
+        RUN_COMMAND(GetBlock(tokensList, node, data), "PROBLEM WHILE GETTING FUNCTION BLOCK");
+        while (*node != NULL)
+            node = &((*node) -> right);
+    }
+
+    RUN_COMMAND(GetFunctionReturn(tokensList, node, data), "PROBLEM WHILE GETTING FUNCTION RET");
+
+    if (!CHECK_R(TOK_END)) {
+        RaiseSyntaxErrorDown(tokensList, data, "no closing for func body");
+        return $ERR(WRIN, "NO OPENING FOR FUNC BODY");
+    }
+    (data -> ind)++;
+
+    $INFO("ending parsing Function body");
+    return statusCode;
+}
+
+errorStatus_e GetFunctionReturn(tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data)
+{
+    assert(tokensList);
+    assert(node);
+    assert(data);
+    $INFO("starting parsing function return");
+    errorStatus_e statusCode = OK;
+
+    if (!CHECK_R(TOK_RET)) {
+        RaiseSyntaxErrorDown(tokensList, data, "no return in function");
+        return $ERR(WRIN, "NO RETURN");
+    }
+    *node = TOKEN;
+    (data -> ind)++;
+    
+    RUN_COMMAND(GetExpression(tokensList, &((*node) -> left), data), "PROBLEM WHILE GETTING RET EXPRESSION");
+
+    if (!CHECK_R(TOK_DIVIDE)) {
+        RaiseSyntaxErrorDown(tokensList, data, "NO ; in the return");
+        return $ERR(WRIN, "NO ; IN RETURN");
+    }
+    TOKEN_L = *node;
+    *node = TOKEN;
+    (data -> ind)++;
+
+    $INFO("starting parsing function return");
+    return statusCode;
+}
 
 errorStatus_e GetBlock(tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data)
 {
@@ -376,7 +513,7 @@ errorStatus_e GetVariable(tokenList_t *tokensList, binTreeNode_t **node, innerDa
         for (size_t i = 0; i < (data -> namesTable).amount; i++) {
             nameInfo_t *entry = &(data -> namesTable).namesTable[i];
 
-            if (entry -> scope == scope && strcmp(entry -> name, TOKEN_T) == 0 && entry -> type == VAR_NAME) {
+            if (entry -> scope == scope && entry -> type == VAR_NAME && strcmp(entry -> name, TOKEN_T) == 0) {
                 TOK_TYPE = VAR_T;
                 free(TOKEN_T);
                 TOKEN_IND = i; 

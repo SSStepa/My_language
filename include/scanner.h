@@ -20,6 +20,7 @@ enum tokenSymbol_e {
     COMMENT_SYM    = '/',
     IN_COMMENT_SYM = '*',
     DIVIDE_SYM     = ';',
+    COMMA_SYM      = ',',
 };
 
 struct reservedWord_t {

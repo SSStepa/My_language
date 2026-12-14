@@ -55,18 +55,23 @@ struct innerData_t {
     char *lineStart;
 };
 
-errorStatus_e GetGrammar     (tokenList_t *tokensList, binTreeNode_t **node, char *lineStart);
-errorStatus_e GetBlock       (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
-errorStatus_e GetOperation   (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
-errorStatus_e GetAssignment  (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
-errorStatus_e GetIf          (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
-errorStatus_e GetWhile       (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
-errorStatus_e GetExpression  (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
-errorStatus_e GetTerm        (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
-errorStatus_e GetPrimary     (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
-errorStatus_e GetNumber      (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
-errorStatus_e GetVariable    (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
-errorStatus_e GetVariableType(tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
+errorStatus_e GetGrammar       (tokenList_t *tokensList, binTreeNode_t **node, char *lineStart);
+errorStatus_e GetFunctionType  (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
+errorStatus_e GetFunctionName  (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
+errorStatus_e GetFunctionArgs  (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
+errorStatus_e GetFunctionBody  (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
+errorStatus_e GetFunctionReturn(tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
+errorStatus_e GetBlock         (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
+errorStatus_e GetOperation     (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
+errorStatus_e GetAssignment    (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
+errorStatus_e GetIf            (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
+errorStatus_e GetWhile         (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
+errorStatus_e GetExpression    (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
+errorStatus_e GetTerm          (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
+errorStatus_e GetPrimary       (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
+errorStatus_e GetNumber        (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
+errorStatus_e GetVariable      (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
+errorStatus_e GetVariableType  (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
 
 errorStatus_e InitInnerData(innerData_t *data, char *lineStart);
 errorStatus_e RaiseSyntaxErrorDown(tokenList_t *tokensList, innerData_t *data, const char *message);

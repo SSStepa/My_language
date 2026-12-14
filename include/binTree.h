@@ -40,6 +40,7 @@ enum reservedWords_e {
     TOK_RET            ,
 
     TOK_DIVIDE         ,
+    TOK_COMMA          ,
 
     TOK_BLANK          , 
     TOK_IDENTIFIER     ,
@@ -98,6 +99,7 @@ const reservedOut_t RESERVED_WORDS_OUT[] = {
     {TOK_CALL,     "call"     },
     {TOK_RET,      "ret"      },
     {TOK_DIVIDE,   ";"        },
+    {TOK_COMMA,    ","        },
 
     {TOK_BLANK,  "раз"        },
     {TOK_BLANK,  "раза"       },

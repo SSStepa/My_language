@@ -45,7 +45,8 @@ errorStatus_e Scanner(const char *inFileName, tokenList_t *inTokensList, string_
 
         else if (SYMB == LPAR_SYM  ) {RUN_COMMAND(ReservedToken(inTokensList, &tokensAmount, TOK_LPAR, linesAmount,   &SYMB), "PROBLEM WHILE CREATING LPAR")}
         else if (SYMB == RPAR_SYM  ) {RUN_COMMAND(ReservedToken(inTokensList, &tokensAmount, TOK_RPAR, linesAmount,   &SYMB), "PROBLEM WHILE CREATING RPAR")}
-        else if (SYMB == DIVIDE_SYM) {RUN_COMMAND(ReservedToken(inTokensList, &tokensAmount, TOK_DIVIDE, linesAmount, &SYMB), "PROBLEM WHILE CREATING RPAR")}
+        else if (SYMB == DIVIDE_SYM) {RUN_COMMAND(ReservedToken(inTokensList, &tokensAmount, TOK_DIVIDE, linesAmount, &SYMB), "PROBLEM WHILE CREATING DIVIDE")}
+        else if (SYMB == COMMA_SYM ) {RUN_COMMAND(ReservedToken(inTokensList, &tokensAmount, TOK_COMMA, linesAmount,  &SYMB), "PROBLEM WHILE CREATING COMMA")}
         
         else if (SYMB == COMMENT_SYM) {
             RUN_COMMAND(SkipComment    (inStr, &ind, &linesAmount),                             "PROBLEM WHILE SKIPING COMMENT"  );
