@@ -206,10 +206,56 @@ errorStatus_e CompConst(binTreeNode_t *inNode, FILE *outFile, backInnerData_t *d
     assert(outFile);
     assert(data);
     $INFO("starting asm const");
-    errorStatus_e statusCode = OK;
         
     OUT_ASM("PUSH %lg\n", IN_CONST);
 
     $INFO("ending asm const");
     return OK;
+}
+
+errorStatus_e CompIf(binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data)
+{
+    assert(inNode);
+    assert(outFile);
+    assert(data);
+    $INFO("starting asm if");
+    errorStatus_e statusCode = OK;
+
+    RUN_COMMAND(CompNode(IN_L, outFile, data), "PROBLEM WHILE GETTING IF STATEMENT");
+
+    size_t place = (data -> jmpInd)++;
+
+    OUT_ASM("PUSH 0\n");
+    OUT_ASM("JE :%zu\n", place);
+    RUN_COMMAND(CompNode(IN_R, outFile, data), "PROBLEM WHILE GETTING IF STATEMENT");
+
+    OUT_ASM(":%zu\n", place);
+
+    $INFO("ending asm if");
+    return statusCode;
+}
+
+errorStatus_e CompWhile(binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data)
+{
+    assert(inNode);
+    assert(outFile);
+    assert(data);
+    $INFO("starting asm While");
+    errorStatus_e statusCode = OK;
+
+    size_t start = (data -> jmpInd)++;
+    OUT_ASM(":%zu\n", start);
+    RUN_COMMAND(CompNode(IN_L, outFile, data), "PROBLEM WHILE GETTING IF STATEMENT");
+
+    size_t place = (data -> jmpInd)++;
+
+    OUT_ASM("PUSH 0\n");
+    OUT_ASM("JE :%zu\n", place);
+    RUN_COMMAND(CompNode(IN_R, outFile, data), "PROBLEM WHILE GETTING IF STATEMENT");
+
+    OUT_ASM("JMP :%zu\n", start);
+    OUT_ASM(":%zu\n", place);
+
+    $INFO("ending asm While");
+    return statusCode;
 }

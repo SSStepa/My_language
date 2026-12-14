@@ -9,6 +9,7 @@
 const int MAX_VARS_IN_FUNC = 64;
 
 struct backInnerData_t {
+    size_t jmpInd;
     size_t offset;
     char **namesTable;
 };
@@ -25,6 +26,8 @@ errorStatus_e CompMult       (binTreeNode_t *inNode, FILE *outFile, backInnerDat
 errorStatus_e CompDiv        (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
 errorStatus_e CompConst      (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
 errorStatus_e CompDivider    (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
+errorStatus_e CompIf         (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
+errorStatus_e CompWhile      (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
 
 // const reservedOut_t RESERVED_WORDS_OUT[] = {
 //     {TOK_ASSIGN,   "="        },
@@ -61,15 +64,17 @@ errorStatus_e (*const AsmFuncList[])(binTreeNode_t *inNode, FILE *outFile, backI
     CompDiv,
     CompDiv,
     CompDiv,
-    CompDiv,
-    CompDiv,
+
+    CompIf,
+    CompWhile,
+    
     CompDiv,
 
     CompVar,
 
     CompDiv,
     CompDiv,
-    
+
     CompDivider,
 };
 

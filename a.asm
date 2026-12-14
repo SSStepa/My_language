@@ -2,5 +2,19 @@ PUSH 2
 PUSH 4
 MULT
 POP[0+BX] ; Соня
+PUSH[0+BX] ; Соня
+PUSH 8
+MULT
+PUSH 0
+JE :0
 PUSH 5
 POP[0+BX] ; Соня
+:0
+:1
+PUSH 0
+PUSH 0
+JE :2
+PUSH 3
+POP[0+BX] ; Соня
+JMP :1
+:2
