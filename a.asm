@@ -1,0 +1,6 @@
+PUSH 2
+PUSH 4
+MULT
+POP[0+BX] ; Соня
+PUSH 5
+POP[0+BX] ; Соня

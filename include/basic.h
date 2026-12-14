@@ -27,7 +27,7 @@
 #define IN_TYPE   ((inNode -> val).nodeType            )
 #define IN_CONST  ((inNode -> val).nodeVal.constVal    )
 #define IN_RES    ((inNode -> val).nodeVal.reservedVal )
-#define IN_OP     ((inNode -> val).nodeVal.opVal       )
+#define IN_ID     ((inNode -> val).nodeVal.tokenVal    )
 #define IN_L      (inNode -> left )
 #define IN_R      (inNode -> right)
 
@@ -46,8 +46,8 @@
 #define R(ptr)   ((ptr) -> right)
 #define T(ptr)   (((ptr) -> val).nodeType)
 #define C(ptr)   (((ptr) -> val).nodeVal.constVal)
-#define VAR(ptr) (((ptr) -> val).nodeVal.varVal)
-#define OP(ptr)  (((ptr) -> val).nodeVal.opVal)
+#define RES(ptr) (((ptr) -> val).nodeVal.reservedVal)
+#define ID(ptr)  (((ptr) -> val).nodeVal.tokenVal)
 
 #define INIT_CONST(cVal)  binTreeNodeVal_t val = {};     \
                     val.nodeType         = CONST_T;      \

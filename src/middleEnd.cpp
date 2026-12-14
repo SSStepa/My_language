@@ -16,10 +16,9 @@ int main(int argc, char *const *argv)
     binTree_t tree = {};
 
     if (GetTreeFromStr(&tree.data, &str.str) != OK) printf(RED "problem while getting tree" COLOR_RESET);
-    TreeDump(&tree);
 
     if (OptimizeTree(&tree) != OK) printf(RED "problem while init" COLOR_RESET);
-    TreeDump(&tree);
+    // TreeDump(&tree);
     
     FILE *outFile = fopen(outFileName, "w");
     if (!outFile) {

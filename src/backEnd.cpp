@@ -1,0 +1,215 @@
+#include "../include/backEnd.h"
+#include <windows.h>
+
+int main(int argc, char *const *argv)
+{
+    SetConsoleCP(1251);       
+    SetConsoleOutputCP(1251); 
+    InitLogDir();
+
+    const char *inFileName  = "../../tree.txt";
+    const char *outFileName = "../../a.asm";
+    FlagsParse(argc, argv, &inFileName, &outFileName);
+    
+    string_t str = {};
+    GetFileFull(inFileName, &str);
+    binTree_t tree = {};
+
+    if (GetTreeFromStr(&tree.data, &str.str) != OK) printf(RED "problem while getting tree" COLOR_RESET);
+    TreeDump(&tree);
+    
+    FILE *outFile = fopen(outFileName, "w");
+    if (!outFile) {
+        printf(RED "NO FILE TO OUT" COLOR_RESET);
+        return 1;
+    }
+
+    backInnerData_t data = {};
+    InitBackData(&data);
+    if (CompNode(tree.data, outFile, &data) != OK) printf(RED "problem while asm" COLOR_RESET);
+
+    fclose(outFile);
+    TreeDtor(&tree);
+    return 0;
+}
+
+errorStatus_e InitBackData(backInnerData_t *data)
+{
+    assert(data);
+
+    data -> namesTable = (char **) calloc(MAX_VARS_IN_FUNC, sizeof(char *));
+    if (!(data -> namesTable)) return $ERR(NOMEM, "NOT ENOUGH MEMORY TO INIT NAMES TABLE");
+
+    return OK;
+}
+
+errorStatus_e CompNode(binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data)
+{
+    assert(outFile);
+    assert(data);
+    $INFO("starting asm node");
+    errorStatus_e statusCode = OK;
+
+    if (!inNode) return OK;
+
+    switch (IN_TYPE)
+    {
+    case CONST_T:    return CompConst          (inNode, outFile, data);
+    case ID_T:       return CompID             (inNode, outFile, data);
+    case RESERVER_T: return AsmFuncList[IN_RES](inNode, outFile, data);
+    default:
+        return $ERR(WRIN, "UNSUPPORTED NODE TYPE");
+    }
+}
+
+errorStatus_e CompVar(binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data)
+{
+    assert(inNode);
+    assert(outFile);
+    $INFO("starting asm var");
+    errorStatus_e statusCode = OK;
+
+    (data -> namesTable)[(data -> offset)] = (L(IN_L) -> val).nodeVal.tokenVal;
+    (data -> offset)++;
+    RUN_COMMAND(CompNode(IN_L, outFile, data), "PROBLEM WHILE GETTING VAR INIT DATA");
+
+    $INFO("ending asm var");
+    return statusCode;
+}
+
+errorStatus_e CompID(binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data)
+{
+    assert(inNode);
+    assert(outFile);
+    assert(data);
+    $INFO("starting asm id");
+    errorStatus_e statusCode = OK;
+
+    for (size_t ind = 0; ind < data -> offset; ind++) {
+        if (strcmp((data -> namesTable)[ind], IN_ID) == 0) {
+            OUT_ASM("PUSH[%zu+BX] ; %s\n", ind, IN_ID);
+            return OK;
+        }
+    }
+
+    $INFO("starting asm id");
+    return statusCode;
+}
+
+errorStatus_e CompAssignment(binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data)
+{
+    assert(inNode);
+    assert(outFile);
+    assert(data);
+    $INFO("starting asm assignment");
+    errorStatus_e statusCode = OK;
+
+    RUN_COMMAND(CompNode(IN_R, outFile, data), "PROBLEM WHILE GETTING ASSIGN RIGHT PART");
+
+    for (size_t ind = 0; ind < data -> offset; ind++) {
+        if (strcmp((data -> namesTable)[ind], ID(IN_L)) == 0) {
+            OUT_ASM("POP[%zu+BX] ; %s\n", ind, ID(IN_L));
+            return OK;
+        }
+    }
+
+    $INFO("ending asm assignment");
+    return statusCode;
+}
+
+errorStatus_e CompDivider(binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data)
+{
+    assert(inNode);
+    assert(outFile);
+    assert(data);
+    $INFO("starting asm ;");
+    errorStatus_e statusCode = OK;
+
+    RUN_COMMAND(CompNode(IN_L, outFile, data), "PROBLEM WITH GETTING ; LEFT PART");
+    RUN_COMMAND(CompNode(IN_R, outFile, data), "PROBLEM WITH GETTING ; LEFT PART");
+
+    $INFO("ending asm ;");
+    return statusCode;
+}
+
+errorStatus_e CompAdd(binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data)
+{
+    assert(inNode);
+    assert(outFile);
+    assert(data);
+    $INFO("starting asm add");
+    errorStatus_e statusCode = OK;
+
+    RUN_COMMAND(CompNode(IN_L, outFile, data), "PROBLEM WITH GETTING ADD LEFT PART");
+    RUN_COMMAND(CompNode(IN_R, outFile, data), "PROBLEM WITH GETTING ADD LEFT PART");
+
+    OUT_ASM("ADD\n");
+
+    $INFO("ending asm add");
+    return OK;
+}
+
+errorStatus_e CompSub(binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data)
+{
+    assert(inNode);
+    assert(outFile);
+    assert(data);
+    $INFO("starting asm sub");
+    errorStatus_e statusCode = OK;
+
+    RUN_COMMAND(CompNode(IN_L, outFile, data), "PROBLEM WITH GETTING ADD LEFT PART");
+    RUN_COMMAND(CompNode(IN_R, outFile, data), "PROBLEM WITH GETTING ADD LEFT PART");
+
+    OUT_ASM("SUB\n");
+
+    $INFO("ending asm sub");
+    return OK;
+}
+
+errorStatus_e CompMult(binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data)
+{
+    assert(inNode);
+    assert(outFile);
+    assert(data);
+    $INFO("starting asm mult");
+    errorStatus_e statusCode = OK;
+
+    RUN_COMMAND(CompNode(IN_L, outFile, data), "PROBLEM WITH GETTING ADD LEFT PART");
+    RUN_COMMAND(CompNode(IN_R, outFile, data), "PROBLEM WITH GETTING ADD LEFT PART");
+
+    OUT_ASM("MULT\n");
+
+    $INFO("ending asm mult");
+    return OK;
+}
+
+errorStatus_e CompDiv(binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data)
+{
+    assert(inNode);
+    assert(outFile);
+    assert(data);
+    $INFO("starting asm div");
+    errorStatus_e statusCode = OK;
+
+    RUN_COMMAND(CompNode(IN_L, outFile, data), "PROBLEM WITH GETTING ADD LEFT PART");
+    RUN_COMMAND(CompNode(IN_R, outFile, data), "PROBLEM WITH GETTING ADD LEFT PART");
+
+    OUT_ASM("DIV\n");
+
+    $INFO("ending asm div");
+    return OK;
+}
+
+errorStatus_e CompConst(binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data)
+{
+    assert(inNode);
+    assert(outFile);
+    assert(data);
+    $INFO("starting asm const");
+    errorStatus_e statusCode = OK;
+        
+    OUT_ASM("PUSH %lg\n", IN_CONST);
+
+    $INFO("ending asm const");
+    return OK;
+}

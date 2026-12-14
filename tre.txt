@@ -1,1 +1,1 @@
-(def(Перестрелка(var(Киану(nil)(nil))(var(Петя(nil)(nil))(var(Галя(nil)(nil))(nil))))(;(ret(*(9(nil)(nil))(8(nil)(nil)))(nil))(nil)))(def(Атака(var(Киану(nil)(nil))(var(Петя(nil)(nil))(var(Галя(nil)(nil))(nil))))(;(ret(+(0(nil)(nil))(call(Перестрелка(nil)(nil))(,(Киану(nil)(nil))(,(Петя(nil)(nil))(Галя(nil)(nil))))))(nil))(nil)))(nil)))
+(;(var(=(Соня(nil)(nil))(*(2(nil)(nil))(4(nil)(nil))))(nil))(;(=(Соня(nil)(nil))(5(nil)(nil)))(nil)))
