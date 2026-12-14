@@ -112,6 +112,7 @@ const reservedOut_t RESERVED_WORDS_OUT[] = {
 #define NODE_CONST (node -> val).nodeVal.constVal
 #define NODE_IND   (node -> val).nodeVal.tableIndVal
 #define NODE_RES   (node -> val).nodeVal.reservedVal
+#define NODE_TOK   (node -> val).nodeVal.tokenVal
 
 //--------------------------- !DSL ----------------------------------------
 

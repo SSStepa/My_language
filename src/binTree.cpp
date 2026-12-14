@@ -255,6 +255,9 @@ errorStatus_e OutTreeIntoFile(binTreeNode_t *node, FILE *outFile, nameInfo_t *ta
     case FUNC_T: case VAR_T:
         fprintf(outFile, "%s", table[NODE_IND].name);
         break;
+    case ID_T:
+        fprintf(outFile, "%s", NODE_TOK);
+        break;
     default:
         return $ERR(WRIN, "UNSUPORTED IN TYPE");
     }

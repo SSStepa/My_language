@@ -1,22 +1,38 @@
 #include "../include/middleEnd.h"
 #include <windows.h>
 
-int main()
+int main(int argc, char *const *argv)
 {
     SetConsoleCP(1251);       
     SetConsoleOutputCP(1251); 
     InitLogDir();
 
-    string_t str = {};
-    GetFileFull("../../tree.txt", &str);
+    const char *inFileName  = "../../tree.txt";
+    const char *outFileName = "../../tree.txt";
+    FlagsParse(argc, argv, &inFileName, &outFileName);
     
+    string_t str = {};
+    GetFileFull(inFileName, &str);
     binTree_t tree = {};
 
     if (GetTreeFromStr(&tree.data, &str.str) != OK) printf(RED "problem while getting tree" COLOR_RESET);
+    TreeDump(&tree);
 
     if (OptimizeTree(&tree) != OK) printf(RED "problem while init" COLOR_RESET);
     TreeDump(&tree);
+    
+    FILE *outFile = fopen(outFileName, "w");
+    if (!outFile) {
+        printf(RED "NO FILE TO OUT" COLOR_RESET);
+        return 1;
+    }
 
+    nameInfo_t data = {};
+    OutTreeIntoFile(tree.data, outFile, &data);
+    fclose(outFile);
+    str.str -= str.len;
+    free(str.str);
+    TreeDtor(&tree);
     return 0;
 }
 
