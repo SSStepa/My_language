@@ -24,10 +24,10 @@
 
 // -------------------  DSL --------------------------------------
 
-#define IN_TYPE   ((inNode -> val).nodeType         )
-#define IN_CONST  ((inNode -> val).nodeVal.constVal )
-#define IN_VAR    ((inNode -> val).nodeVal.varVal   )
-#define IN_OP     ((inNode -> val).nodeVal.opVal    )
+#define IN_TYPE   ((inNode -> val).nodeType            )
+#define IN_CONST  ((inNode -> val).nodeVal.constVal    )
+#define IN_RES    ((inNode -> val).nodeVal.reservedVal )
+#define IN_OP     ((inNode -> val).nodeVal.opVal       )
 #define IN_L      (inNode -> left )
 #define IN_R      (inNode -> right)
 
