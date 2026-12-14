@@ -476,6 +476,7 @@ errorStatus_e GetPrimary(tokenList_t *tokensList, binTreeNode_t **node, innerDat
         (data -> ind)++;
 
     } else if (GetNumber(tokensList, node, data) == OK) ;
+    else if (GetCall(tokensList, node, data) == OK) ;
     else {RUN_COMMAND(GetVariable(tokensList, node, data), "NO NUMBER AND VAR BUT SHOULD BE");}
 
     $INFO("ending parsing Primary");
@@ -562,6 +563,63 @@ errorStatus_e GetVariableType(tokenList_t *tokensList, binTreeNode_t **node, inn
     else return WRIN;
 
     $INFO("ending parsing Variable type");
+    return statusCode;
+}
+
+errorStatus_e GetCall(tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data)
+{
+    assert(tokensList);
+    assert(node);
+    assert(data);
+    $INFO("starting parsing function call");
+    errorStatus_e statusCode = OK;
+
+    if (!CHECK_R(TOK_CALL)) return WRIN;
+
+    *node = TOKEN;
+    (data -> ind)++;
+
+    RUN_COMMAND(GetFunctionName(tokensList, &((*node) -> left ), data), "PROBLEM WHILE GETTING CALL FUNCTION NAME");
+    RUN_COMMAND(GetCallArgs    (tokensList, &((*node) -> right), data), "PROBLEM WHILE GETTING CALL PARAMS");
+
+    $INFO("ending parsing function call");
+    return statusCode;
+}
+
+errorStatus_e GetCallArgs(tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data)
+{
+    assert(tokensList);
+    assert(node);
+    assert(data);
+    $INFO("starting parsing function call args");
+    errorStatus_e statusCode = OK;
+
+    if (!CHECK_R(TOK_LPAR)) {
+        RaiseSyntaxErrorDown(tokensList, data, "no '(' in func call");
+        return $ERR(WRIN, "NO (");
+    }
+    (data -> ind)++;
+
+    if (!CHECK_R(TOK_RPAR)) {
+        while(true) {
+            RUN_COMMAND(GetExpression(tokensList, node, data), "PROBLEM WHILE GETTING VAR NAME");
+            if (!CHECK_R(TOK_COMMA))
+                break;
+            
+            TOKEN_L = *node;
+            *node = TOKEN;
+            node = &TOKEN_R;
+            (data -> ind)++;
+        }
+    }
+
+    if (!CHECK_R(TOK_RPAR)) {
+        RaiseSyntaxErrorDown(tokensList, data, "no ')' in func call");
+        return $ERR(WRIN, "NO )");
+    }
+    (data -> ind)++;
+
+    $INFO("ending parsing function call args");
     return statusCode;
 }
 

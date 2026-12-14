@@ -72,6 +72,8 @@ errorStatus_e GetPrimary       (tokenList_t *tokensList, binTreeNode_t **node, i
 errorStatus_e GetNumber        (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
 errorStatus_e GetVariable      (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
 errorStatus_e GetVariableType  (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
+errorStatus_e GetCall          (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
+errorStatus_e GetCallArgs      (tokenList_t *tokensList, binTreeNode_t **node, innerData_t *data);
 
 errorStatus_e InitInnerData(innerData_t *data, char *lineStart);
 errorStatus_e RaiseSyntaxErrorDown(tokenList_t *tokensList, innerData_t *data, const char *message);
