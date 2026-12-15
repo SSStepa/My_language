@@ -1,20 +1,47 @@
+:Перестрелка
+POP[0+BX] ; Киану 
 PUSH 2
 PUSH 4
 MULT
-POP[0+BX] ; Соня
-PUSH[0+BX] ; Соня
+POP[1+BX] ; Соня
+PUSH[1+BX] ; Соня
 PUSH 8
 MULT
 PUSH 0
 JE :0
 PUSH 5
-POP[0+BX] ; Соня
+POP[1+BX] ; Соня
 :0
 :1
 PUSH 0
 PUSH 0
 JE :2
 PUSH 3
-POP[0+BX] ; Соня
+POP[1+BX] ; Соня
 JMP :1
 :2
+PUSH 9
+PUSH 8
+MULT
+POP AX
+RET
+:Атака
+PUSH 2
+PUSH 4
+MULT
+POP[0+BX] ; Галя
+PUSH[0+BX] ; Галя
+PUSH 5
+PUSH 1
+PUSH BX
+ADD
+POP BX
+CALL :Перестрелка
+PUSH BX
+PUSH 1
+SUB
+POP BX
+PUSH AX
+MULT
+POP AX
+RET

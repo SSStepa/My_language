@@ -126,6 +126,9 @@ errorStatus_e CompDivider(binTreeNode_t *inNode, FILE *outFile, backInnerData_t 
     errorStatus_e statusCode = OK;
 
     RUN_COMMAND(CompNode(IN_L, outFile, data), "PROBLEM WITH GETTING ; LEFT PART");
+    if (T(IN_L) == RESERVER_T && RES(IN_L) == TOK_CALL) 
+        OUT_ASM("POP AX\n"); // ignore output of function and clear stack
+
     RUN_COMMAND(CompNode(IN_R, outFile, data), "PROBLEM WITH GETTING ; LEFT PART");
 
     $INFO("ending asm ;");
@@ -270,7 +273,7 @@ errorStatus_e CompCall(binTreeNode_t *inNode, FILE *outFile, backInnerData_t *da
 
     RUN_COMMAND(CompCallArg(IN_R, outFile, data), "PROBLEM WHILE GETTING ARGS");
 
-    OUT_ASM("PUSH %zu\n", data->offset);
+    OUT_ASM("PUSH %zu\n", data -> offset);
     OUT_ASM("PUSH BX\n");
     OUT_ASM("ADD\n");
     OUT_ASM("POP BX\n");
@@ -278,11 +281,13 @@ errorStatus_e CompCall(binTreeNode_t *inNode, FILE *outFile, backInnerData_t *da
     OUT_ASM("CALL :%s\n", ID(IN_L));
 
     OUT_ASM("PUSH BX\n");
-    OUT_ASM("PUSH %zu\n", data->offset);
+    OUT_ASM("PUSH %zu\n", data -> offset);
     OUT_ASM("SUB\n");
     OUT_ASM("POP BX\n");
 
-    $INFO("starting asm fuction call");
+    OUT_ASM("PUSH AX\n");
+
+    $INFO("ending asm fuction call");
     return statusCode;
 }
 
@@ -303,5 +308,60 @@ errorStatus_e CompCallArg(binTreeNode_t *inNode, FILE *outFile, backInnerData_t 
     }
 
     $INFO("starting asm fuction call args");
+    return statusCode;
+}
+
+errorStatus_e CompFunction(binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data)
+{
+    assert(inNode);
+    assert(outFile);
+    assert(data);
+    $INFO("starting asm fuction def");
+    errorStatus_e statusCode = OK;
+
+    OUT_ASM(":%s\n", ID(IN_L));
+    data -> offset = 0;
+
+    RUN_COMMAND(CompFunctionArgs(L(IN_L), outFile, data), "PROBLEM WHILE GETTING ARGS FOR FUNC");
+    for (size_t i = data -> offset; i > 0; i--)
+        OUT_ASM("POP[%zu+BX] ; %s \n", i - 1, (data -> namesTable)[i - 1]);
+
+    RUN_COMMAND(CompNode(R(IN_L), outFile, data), "PROBLEM WHILE GETTING FUNCTION BODY");
+
+    RUN_COMMAND(CompNode(IN_R, outFile, data), "PROBLEM WHILE PARSING NEXT FUNC");
+
+    $INFO("ending asm fuction def");
+    return statusCode;
+}
+
+errorStatus_e CompFunctionArgs(binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data)
+{
+    assert(outFile);
+    $INFO("starting asm func arg");
+    errorStatus_e statusCode = OK;
+
+    if (!inNode) return statusCode;
+
+    (data -> namesTable)[(data -> offset)] = (IN_L -> val).nodeVal.tokenVal;
+    (data -> offset)++;
+    RUN_COMMAND(CompFunctionArgs(IN_R, outFile, data), "PROBLEM WHILE GETTING VAR INIT DATA");
+
+    $INFO("ending asm func arg");
+    return statusCode;
+}
+
+errorStatus_e CompFunctionRet(binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data)
+{
+    assert(inNode);
+    assert(outFile);
+    assert(data);
+    $INFO("starting asm fuction ret");
+    errorStatus_e statusCode = OK;
+    
+    RUN_COMMAND(CompNode(IN_L, outFile, data), "PROBLEM WHILE PARSING RET");
+    OUT_ASM("POP AX\n");
+    OUT_ASM("RET\n");
+
+    $INFO("ending asm fuction ret");
     return statusCode;
 }

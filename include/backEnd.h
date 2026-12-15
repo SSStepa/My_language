@@ -16,18 +16,23 @@ struct backInnerData_t {
 
 errorStatus_e InitBackData(backInnerData_t *data);
 
-errorStatus_e CompNode       (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
-errorStatus_e CompVar        (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
-errorStatus_e CompID         (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
-errorStatus_e CompAssignment (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
-errorStatus_e CompAdd        (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
-errorStatus_e CompSub        (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
-errorStatus_e CompMult       (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
-errorStatus_e CompDiv        (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
-errorStatus_e CompConst      (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
-errorStatus_e CompDivider    (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
-errorStatus_e CompIf         (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
-errorStatus_e CompWhile      (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
+errorStatus_e CompNode        (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
+errorStatus_e CompVar         (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
+errorStatus_e CompID          (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
+errorStatus_e CompAssignment  (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
+errorStatus_e CompAdd         (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
+errorStatus_e CompSub         (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
+errorStatus_e CompMult        (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
+errorStatus_e CompDiv         (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
+errorStatus_e CompConst       (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
+errorStatus_e CompDivider     (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
+errorStatus_e CompIf          (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
+errorStatus_e CompWhile       (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
+errorStatus_e CompCall        (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
+errorStatus_e CompFunction    (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
+errorStatus_e CompFunctionRet (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
+errorStatus_e CompCallArg     (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
+errorStatus_e CompFunctionArgs(binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
 
 // const reservedOut_t RESERVED_WORDS_OUT[] = {
 //     {TOK_ASSIGN,   "="        },
@@ -67,13 +72,13 @@ errorStatus_e (*const AsmFuncList[])(binTreeNode_t *inNode, FILE *outFile, backI
 
     CompIf,
     CompWhile,
-    
-    CompDiv,
+
+    CompFunction,
 
     CompVar,
 
-    CompDiv,
-    CompDiv,
+    CompCall,
+    CompFunctionRet,
 
     CompDivider,
 };
