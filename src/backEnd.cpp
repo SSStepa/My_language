@@ -5,7 +5,7 @@ int main(int argc, char *const *argv)
 {
     SetConsoleCP(1251);       
     SetConsoleOutputCP(1251); 
-    
+
     InitLogDir();
 
     const char *inFileName  = "../../tree.txt";
@@ -88,7 +88,7 @@ errorStatus_e CompID(binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data
 
     for (size_t ind = 0; ind < data -> offset; ind++) {
         if (strcmp((data -> namesTable)[ind], IN_ID) == 0) {
-            OUT_ASM("PUSH[%zu+BX] ; %s\n", ind, IN_ID);
+            OUT_ASM("PUSH [%zu+BX] ; %s\n", ind, IN_ID);
             return OK;
         }
     }
@@ -109,7 +109,7 @@ errorStatus_e CompAssignment(binTreeNode_t *inNode, FILE *outFile, backInnerData
 
     for (size_t ind = 0; ind < data -> offset; ind++) {
         if (strcmp((data -> namesTable)[ind], ID(IN_L)) == 0) {
-            OUT_ASM("POP[%zu+BX] ; %s\n", ind, ID(IN_L));
+            OUT_ASM("POP [%zu+BX] ; %s\n", ind, ID(IN_L));
             return OK;
         }
     }
@@ -325,7 +325,7 @@ errorStatus_e CompFunction(binTreeNode_t *inNode, FILE *outFile, backInnerData_t
 
     RUN_COMMAND(CompFunctionArgs(L(IN_L), outFile, data), "PROBLEM WHILE GETTING ARGS FOR FUNC");
     for (size_t i = data -> offset; i > 0; i--)
-        OUT_ASM("POP[%zu+BX] ; %s \n", i - 1, (data -> namesTable)[i - 1]);
+        OUT_ASM("POP [%zu+BX] ; %s \n", i - 1, (data -> namesTable)[i - 1]);
 
     RUN_COMMAND(CompNode(R(IN_L), outFile, data), "PROBLEM WHILE GETTING FUNCTION BODY");
 

@@ -3,3 +3,5 @@
 logs/
 .vscode/
 tree.txt
+*.bin
+b.txt
