@@ -5,6 +5,7 @@ int main(int argc, char *const *argv)
 {
     SetConsoleCP(1251);       
     SetConsoleOutputCP(1251); 
+    
     InitLogDir();
 
     const char *inFileName  = "../../tree.txt";
@@ -23,6 +24,7 @@ int main(int argc, char *const *argv)
         printf(RED "NO FILE TO OUT" COLOR_RESET);
         return 1;
     }
+    OUT_ASM("CALL :%s\n", MAIN_FUNCTION_NAME);
 
     backInnerData_t data = {};
     InitBackData(&data);
@@ -48,7 +50,6 @@ errorStatus_e CompNode(binTreeNode_t *inNode, FILE *outFile, backInnerData_t *da
     assert(outFile);
     assert(data);
     $INFO("starting asm node");
-    errorStatus_e statusCode = OK;
 
     if (!inNode) return OK;
 

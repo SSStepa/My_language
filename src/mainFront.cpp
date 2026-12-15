@@ -23,6 +23,10 @@ int main(int argc, char *const *argv)
     innerData_t data = {};
 
     GetGrammar(&tokensList, &(tree.data), str.str, &data);
+    if (CheckIfIsMain(&data) != OK) {
+        printf(RED "No main function in your file!\n" COLOR_RESET);
+        return 1;
+    }
 
     FILE *outFile = fopen(outFileName, "w");
     if (!outFile) {

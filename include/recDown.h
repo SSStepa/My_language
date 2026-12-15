@@ -58,4 +58,6 @@ errorStatus_e GetCallArgs      (tokenList_t *tokensList, binTreeNode_t **node, i
 errorStatus_e InitInnerData(innerData_t *data, char *lineStart);
 errorStatus_e RaiseSyntaxErrorDown(tokenList_t *tokensList, innerData_t *data, const char *message);
 
+errorStatus_e CheckIfIsMain(innerData_t *data);
+
 #endif

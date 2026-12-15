@@ -648,3 +648,18 @@ errorStatus_e RaiseSyntaxErrorDown(tokenList_t *tokensList, innerData_t *data, c
 
     return OK;
 }
+
+errorStatus_e CheckIfIsMain(innerData_t *data)
+{
+    assert(data);
+
+    for (size_t ind = 0; ind < (data -> namesTable).amount; ind++) {
+        nameInfo_t *entry = &(data -> namesTable).namesTable[ind];
+        if (entry -> scope == 0 && entry -> type == FUNC_NAME && strcmp(MAIN_FUNCTION_NAME, entry -> name) == 0) {
+            return OK;
+        }
+
+    }
+
+    return $ERR(WRIN, "NO MAIN FUNCTION");
+}

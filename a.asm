@@ -1,8 +1,7 @@
+CALL :ДжонУик
 :Перестрелка
 POP[0+BX] ; Киану 
-PUSH 2
-PUSH 4
-MULT
+PUSH 8
 POP[1+BX] ; Соня
 PUSH[1+BX] ; Соня
 PUSH 8
@@ -20,15 +19,11 @@ PUSH 3
 POP[1+BX] ; Соня
 JMP :1
 :2
-PUSH 9
-PUSH 8
-MULT
+PUSH 72
 POP AX
 RET
-:Атака
-PUSH 2
-PUSH 4
-MULT
+:ДжонУик
+PUSH 8
 POP[0+BX] ; Галя
 PUSH[0+BX] ; Галя
 PUSH 5

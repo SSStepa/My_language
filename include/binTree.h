@@ -7,6 +7,8 @@ const int COMMAND_MAX_LEN = 120;
 
 #define MAX_IN_NODE 10
 
+const char *const MAIN_FUNCTION_NAME = "ДжонУик";
+
 enum NodeType_e {
     CONST_T,
     VAR_T,
