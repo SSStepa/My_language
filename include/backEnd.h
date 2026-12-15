@@ -34,6 +34,8 @@ errorStatus_e CompFunctionRet (binTreeNode_t *inNode, FILE *outFile, backInnerDa
 errorStatus_e CompCallArg     (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
 errorStatus_e CompFunctionArgs(binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
 
+errorStatus_e CompMyStdio(FILE *outFile);
+
 // const reservedOut_t RESERVED_WORDS_OUT[] = {
 //     {TOK_ASSIGN,   "="        },
 //         {TOK_ADD,      "+"        },

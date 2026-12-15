@@ -41,6 +41,10 @@ errorStatus_e InitInnerData(innerData_t *data, char *lineStart)
         return $ERR(NOMEM, "NOT ENOUGH MEMORY TO GET SCOPES TABLE");
     }
     (data -> namesTable).availableAmount += 1;
+    
+    ((data -> namesTable).namesTable)[((data -> namesTable).amount)++] = {.name = "показать", .scope = 0, .type = FUNC_NAME};
+    ((data -> namesTable).namesTable)[((data -> namesTable).amount)++] = {.name = "смотрим¬ орень", .scope = 0, .type = FUNC_NAME};
+    
 
     data -> lineStart = lineStart;
 
@@ -274,6 +278,9 @@ errorStatus_e GetOperation(tokenList_t *tokensList, binTreeNode_t **node, innerD
     } 
     else if (CHECK_R(TOK_WHILE)) {
         RUN_COMMAND(GetWhile(tokensList, node, data), "PROBLEM WHILE GETTING WHILE");
+    } 
+    else if (CHECK_R(TOK_RET)) {
+        RUN_COMMAND(GetFunctionReturn(tokensList, node, data), "PROBLEM WHILE GETTING WHILE");
     } 
     else {
         RUN_COMMAND(GetAssignment(tokensList, node, data), "PROBLEM WHILE GETTING ASSIGNMENT");
@@ -510,6 +517,7 @@ errorStatus_e GetVariable(tokenList_t *tokensList, binTreeNode_t **node, innerDa
     errorStatus_e statusCode = OK;
 
     for (size_t j = (data -> namesTable).availableAmount; j > 0 ; j--) {
+
         size_t scope = (data -> namesTable).availableScopes[j - 1];
         for (size_t i = 0; i < (data -> namesTable).amount; i++) {
             nameInfo_t *entry = &(data -> namesTable).namesTable[i];

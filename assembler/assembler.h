@@ -6,7 +6,7 @@
 
 #include "../basic.h"
 
-const int  MAX_LABEL_LEN = 20; 
+const int  MAX_LABEL_LEN = 50; 
 
 struct commandCode
 {

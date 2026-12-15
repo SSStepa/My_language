@@ -40,10 +40,8 @@ WORK_RES GetCompiledCodeLine(FileData *data, bool firstRun)
     TEXT_LEN= 0;
 
     BIN_STR = (char *) calloc((data -> indLen) * 10, sizeof(char));
-    printf("1%p\n", (data -> binOpcode).str);
     if (BIN_STR == NULL) return $ERR("NOT ENOUGH MEMORY WHILE CREATING BUFFER FOR COMPILED COMMANDS AS TEXT", NOMEM);
     BIN_LEN = 0;
-    printf("2%p\n", (data -> binOpcode).str);
     
     char command[COMMAND_MAX_LEN] = "";
     int elementsAmount = 0;
@@ -65,7 +63,6 @@ WORK_RES GetCompiledCodeLine(FileData *data, bool firstRun)
             continue;
         }
         
-        printf("3%p\n", (data -> binOpcode).str);
         statusCode = PutCommandToCode(data, command, &elementsAmount);
         if (statusCode) {
             if (statusCode == NO_LABEL && firstRun) statusCode = OK;
@@ -87,7 +84,6 @@ WORK_RES PutCommandToCode(FileData *data, char *command, int *elementsAmount)
     int commandNumber = 0;
     
     while(strcmp(COMMANDS_TO_CODE[commandNumber].name, "") != 0) { 
-        printf("%s\n", command);
         if (strcmp(command, COMMANDS_TO_CODE[commandNumber].name) == 0) {
 
             if (commandNumber == PUSH) {
@@ -194,11 +190,12 @@ WORK_RES PushPopArgParse(unsigned char *commandNumber, FileData *data, int *elem
     }
  
     int size = 0;
-    if (sscanf(data -> commandLine, "%lg + %3[^] ]%n", &arg1, arg2, &size) == 3 || 
-        sscanf(data -> commandLine, "%3[^+ ] + %lg%n",  arg2, &arg1, &size) == 3) {
-        commandAdd |= REGISTER_NUM + KONST_NUM;
+    if (sscanf(data -> commandLine, "%lg + %3[^] ]%n", &arg1, arg2, &size) == 2 || 
+        sscanf(data -> commandLine, "%3[^+ ] + %lg%n",  arg2, &arg1, &size) == 2) {
+        commandAdd |= REGISTER_NUM | KONST_NUM;
+        *elementsAmount += sizeof(double) + 1;
 
-        if (commandAdd & MEMORY_NUM && (data -> commandLine)[size] != ']') {
+        if ((commandAdd & MEMORY_NUM) && (data -> commandLine)[size] != ']') {
             return $ERR("NO CLOSING BRACKET", WRIN);
         }
     } else if (sscanf(data -> commandLine, "%lg", &arg1) == 1) {
@@ -207,7 +204,9 @@ WORK_RES PushPopArgParse(unsigned char *commandNumber, FileData *data, int *elem
     } else if (sscanf(data -> commandLine, "%3[^] ]", arg2) == 1) {
         commandAdd |= REGISTER_NUM;
         (*elementsAmount)++;
-    } else return $ERR("WRONG INPUT WHILE GETING PUSH ARGUMENT", WRIN);
+    } else {
+        return $ERR("WRONG INPUT WHILE GETING PUSH ARGUMENT", WRIN);
+    }
 
     *commandNumber |= commandAdd;
     TEXT_ADD("%d ", *commandNumber);
@@ -215,7 +214,7 @@ WORK_RES PushPopArgParse(unsigned char *commandNumber, FileData *data, int *elem
 
     if (commandAdd & KONST_NUM) {
         BIN_ADD(double, arg1);
-        TEXT_ADD("%lg", arg1)
+        TEXT_ADD("%lg", arg1);
     }
     if (commandAdd & REGISTER_NUM) {
         char regCode = 0;
@@ -225,7 +224,7 @@ WORK_RES PushPopArgParse(unsigned char *commandNumber, FileData *data, int *elem
         BIN_ADD(char, regCode);
     }
     
-    return OK;
+    return statusCode;
 }
 
 WORK_RES GoToArgToCode(FileData *data)
@@ -374,8 +373,6 @@ WORK_RES OutFileFull(const char *outBinName, const char *outFileTextName, FileDa
     assert(outBinName);
     assert(outFileTextName);
     assert(data);
-
-    printf("%s\n", outFileTextName);
 
     int fileDes = open(outFileTextName, O_WRONLY, 0);
     if (fileDes == -1) return $ERR("NO FILE TO WRITE TO IN OutFileFull", FILEERR);

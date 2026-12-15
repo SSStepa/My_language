@@ -97,7 +97,7 @@ struct ErrInfo {
 /**
  * Const to say that number is zero(all numbers less than EPSILON are regarded as zeros)
  */
-const double EPSILON = 0.0001;
+const double EPSILON = 0.001;
 
 /**
  * function to check if number is zero

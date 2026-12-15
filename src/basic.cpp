@@ -223,10 +223,8 @@ errorStatus_e InitLogDir()
     timeinfo = localtime(&rawtime);
 
     strftime(folderName, sizeof(folderName), "%Y-%m-%d_%H-%M-%S", timeinfo);
-    if (_mkdir(folderName) != 0) {
-        strftime(folderName, sizeof(folderName), "%Y-%m-%d_%H-%M-%S1", timeinfo);
-        if (_mkdir(folderName) != 0)
-            $ERR(WRIN, "ERROR WHILE TRYING TO CREATE LOG FOLDER");
+    if (_mkdir(folderName) != 0) { ;
+        // $ERR(WRIN, "ERROR WHILE TRYING TO CREATE LOG FOLDER");
     }
     if (_chdir(folderName) != 0)
         return $ERR(WRIN, "ERROR WHILE TRYING TO CD LOG FOLDER");

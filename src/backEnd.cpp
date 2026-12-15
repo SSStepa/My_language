@@ -24,7 +24,8 @@ int main(int argc, char *const *argv)
         printf(RED "NO FILE TO OUT" COLOR_RESET);
         return 1;
     }
-    OUT_ASM("CALL :%s\n", MAIN_FUNCTION_NAME);
+
+    CompMyStdio(outFile);
 
     backInnerData_t data = {};
     InitBackData(&data);
@@ -279,7 +280,16 @@ errorStatus_e CompCall(binTreeNode_t *inNode, FILE *outFile, backInnerData_t *da
     OUT_ASM("ADD\n");
     OUT_ASM("POP BX\n");
 
+    size_t oldOffset = data -> offset;
+    char **oldTable = data -> namesTable;
+    data -> namesTable = (char **) calloc(MAX_VARS_IN_FUNC, sizeof(char *));
+    if (!(data -> namesTable)) return $ERR(NOMEM, "NOT ENOUGH MEMORY TO INIT NAMES TABLE");
+
     OUT_ASM("CALL :%s\n", ID(IN_L));
+
+    data -> offset = oldOffset;
+    free(data -> namesTable);
+    data -> namesTable = oldTable;
 
     OUT_ASM("PUSH BX\n");
     OUT_ASM("PUSH %zu\n", data -> offset);
@@ -301,7 +311,7 @@ errorStatus_e CompCallArg(binTreeNode_t *inNode, FILE *outFile, backInnerData_t 
 
     if (!inNode) return statusCode;
 
-    if (IN_TYPE == RESERVER_T) {
+    if (IN_TYPE == RESERVER_T && IN_RES == TOK_COMMA) {
         RUN_COMMAND(CompNode   (IN_L, outFile, data), "PROBLEM WHILE ADDING ARG");
         RUN_COMMAND(CompCallArg(IN_R, outFile, data), "PROBLEM WHILE ADDING NEXT");
     } else {
@@ -365,4 +375,26 @@ errorStatus_e CompFunctionRet(binTreeNode_t *inNode, FILE *outFile, backInnerDat
 
     $INFO("ending asm fuction ret");
     return statusCode;
+}
+
+errorStatus_e CompMyStdio(FILE *outFile)
+{
+    assert(outFile);
+    $INFO("starting asm stdio");
+
+    OUT_ASM("CALL :%s\n", MAIN_FUNCTION_NAME);
+    OUT_ASM("HLT\n");
+
+    OUT_ASM(":показать\n");
+    OUT_ASM("OUT_D\n");
+    OUT_ASM("PUSH 1\n");
+    OUT_ASM("RET\n");
+
+    OUT_ASM(":смотрим¬ орень\n");
+    OUT_ASM("SQRT\n");
+    OUT_ASM("POP AX\n");
+    OUT_ASM("RET\n");
+
+    $INFO("starting asm stdio");
+    return OK;
 }
