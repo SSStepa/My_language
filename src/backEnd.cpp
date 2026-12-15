@@ -259,3 +259,54 @@ errorStatus_e CompWhile(binTreeNode_t *inNode, FILE *outFile, backInnerData_t *d
     $INFO("ending asm While");
     return statusCode;
 }
+
+errorStatus_e CompCall(binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data)
+{
+    assert(inNode);
+    assert(outFile);
+    assert(data);
+    $INFO("starting asm fuction call");
+    errorStatus_e statusCode = OK;
+
+    OUT_ASM("PUSH %zu\n", data -> offset);
+    OUT_ASM("PUSH BX\n");
+    OUT_ASM("ADD\n");
+    OUT_ASM("POP BX\n");
+    
+    RUN_COMMAND(CompCallArg(IN_R, outFile, data), "PROBLEM WHILE GETTING ARGS");
+
+    OUT_ASM("PUSH %zu\n", data->offset);
+    OUT_ASM("PUSH BX\n");
+    OUT_ASM("ADD\n");
+    OUT_ASM("POP BX\n");
+
+    OUT_ASM("CALL :%s\n", ID(IN_L));
+
+    OUT_ASM("PUSH BX\n");
+    OUT_ASM("PUSH %zu\n", data->offset);
+    OUT_ASM("SUB\n");
+    OUT_ASM("POP BX\n");
+
+    $INFO("starting asm fuction call");
+    return statusCode;
+}
+
+errorStatus_e CompCallArg(binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data)
+{
+    assert(outFile);
+    assert(data);
+    $INFO("starting asm fuction call args");
+    errorStatus_e statusCode = OK;
+
+    if (!inNode) return statusCode;
+
+    if (IN_TYPE == RESERVER_T) {
+        RUN_COMMAND(CompNode   (IN_L, outFile, data), "PROBLEM WHILE ADDING ARG");
+        RUN_COMMAND(CompCallArg(IN_R, outFile, data), "PROBLEM WHILE ADDING NEXT");
+    } else {
+        RUN_COMMAND(CompNode(inNode, outFile, data), "PROBLEM WHILE ADDING ARG");
+    }
+
+    $INFO("starting asm fuction call args");
+    return statusCode;
+}
