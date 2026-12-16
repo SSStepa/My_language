@@ -137,6 +137,31 @@ errorStatus_e CompDivider(binTreeNode_t *inNode, FILE *outFile, backInnerData_t 
     return statusCode;
 }
 
+errorStatus_e CompBegin(binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data)
+{
+    assert(inNode);
+    assert(outFile);
+    assert(data);
+    $INFO("starting asm {");
+    errorStatus_e statusCode = OK;
+
+    RUN_COMMAND(CompNode(IN_L, outFile, data), "PROBLEM WITH GETTING { LEFT PART");
+    RUN_COMMAND(CompNode(IN_R, outFile, data), "PROBLEM WITH GETTING { RIGHT PART");
+
+    $INFO("ending asm }");
+    return statusCode;
+}
+
+errorStatus_e CompEnd(binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data)
+{
+    assert(inNode);
+    assert(outFile);
+    assert(data);
+    $INFO("starting asm }");
+    $INFO("ending asm }");
+    return OK;
+}
+
 errorStatus_e CompAdd(binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data)
 {
     assert(inNode);
@@ -278,7 +303,7 @@ errorStatus_e CompCall(binTreeNode_t *inNode, FILE *outFile, backInnerData_t *da
     OUT_ASM("PUSH %zu\n", data -> offset);
     OUT_ASM("PUSH BX\n");
     OUT_ASM("ADD\n");
-    OUT_ASM("POP BX\n");
+    OUT_ASM("POP BX\n"); // PUSH POP BX
 
     size_t oldOffset = data -> offset;
     char **oldTable = data -> namesTable;

@@ -17,9 +17,9 @@ errorStatus_e Scanner(const char *inFileName, tokenList_t *inTokensList, string_
         if (tokensAmount == inTokensList -> len) 
             RUN_COMMAND(ReallocTokensList(inTokensList), "PROBLEM WHILE REALLOC TOKENS LIST");
         
-        if (SYMB == NEW_LINE_SYM) linesAmount++;
-        else if (isspace(SYMB))   continue;
-
+        if (SYMB == NEW_LINE_SYM) linesAmount++; 
+        else if (isspace(SYMB))   continue; // TODO: DSL // TODO: чё-нибудь 
+ 
         else if (SYMB == LPAR_SYM  ) {RUN_COMMAND(ReservedToken(inTokensList, &tokensAmount, TOK_LPAR, linesAmount,   &SYMB), "PROBLEM WHILE CREATING LPAR")}
         else if (SYMB == RPAR_SYM  ) {RUN_COMMAND(ReservedToken(inTokensList, &tokensAmount, TOK_RPAR, linesAmount,   &SYMB), "PROBLEM WHILE CREATING RPAR")}
         else if (SYMB == DIVIDE_SYM) {RUN_COMMAND(ReservedToken(inTokensList, &tokensAmount, TOK_DIVIDE, linesAmount, &SYMB), "PROBLEM WHILE CREATING DIVIDE")}

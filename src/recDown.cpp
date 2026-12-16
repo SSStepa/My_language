@@ -237,6 +237,9 @@ errorStatus_e GetBlock(tokenList_t *tokensList, binTreeNode_t **node, innerData_
     if (CHECK_R(TOK_BEGIN)) {
         data -> scope = ++(data -> maxScope);
         (data -> namesTable).availableScopes[((data -> namesTable).availableAmount)++] = data -> scope;
+
+        *node = TOKEN;
+        node = &((*node) -> left);
         (data -> ind)++;
 
         if (CHECK_R(TOK_END)) {
@@ -250,6 +253,8 @@ errorStatus_e GetBlock(tokenList_t *tokensList, binTreeNode_t **node, innerData_
         }
 
         if (CHECK_R(TOK_END)) {
+            *node = TOKEN;
+            node = &((*node) -> left);
             (data -> ind)++;
             ((data -> namesTable).availableAmount)--;
             data -> scope = (data -> namesTable).availableScopes[(data -> namesTable).availableAmount - 1];
@@ -412,7 +417,7 @@ errorStatus_e GetExpression(tokenList_t *tokensList, binTreeNode_t **node, inner
     
     binTreeNode_t *val = NULL;
     if (GetTerm(tokensList, node, data) != OK) {
-        RaiseSyntaxErrorDown(tokensList, data, "no expression");
+        RaiseSyntaxErrorDown(tokensList, data, "no expression"); // TODO: getter union setter union
     }
 
     while (TOK_TYPE == RESERVER_T && (TOKEN_RES == TOK_ADD || TOKEN_RES == TOK_SUB)) {

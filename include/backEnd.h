@@ -33,32 +33,10 @@ errorStatus_e CompFunction    (binTreeNode_t *inNode, FILE *outFile, backInnerDa
 errorStatus_e CompFunctionRet (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
 errorStatus_e CompCallArg     (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
 errorStatus_e CompFunctionArgs(binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
+errorStatus_e CompBegin       (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
+errorStatus_e CompEnd         (binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data);
 
 errorStatus_e CompMyStdio(FILE *outFile);
-
-// const reservedOut_t RESERVED_WORDS_OUT[] = {
-//     {TOK_ASSIGN,   "="        },
-//         {TOK_ADD,      "+"        },
-//         {TOK_SUB,      "-"        },
-//         {TOK_MULT,     "*"        },
-//         {TOK_DIV,      "/"        },
-//     {TOK_BEGIN,    "{"        },
-//     {TOK_END,      "}"        },
-//     {TOK_LPAR,     "("        },
-//     {TOK_RPAR,     ")"        },
-//     {TOK_IF,       "if"       },
-//     {TOK_WHILE,    "while"    },
-//     {TOK_NEW_FUNC, "def"      },
-    // {TOK_NEW_VAR,  "var"      },
-//     {TOK_CALL,     "call"     },
-//     {TOK_RET,      "ret"      },
-    // {TOK_DIVIDE,   ";"        },
-//     {TOK_COMMA,    ","        },
-
-//     {TOK_BLANK,  "раз"        },
-//     {TOK_BLANK,  "раза"       },
-//     {TOK_UNDEF, ""},
-// };
 
 errorStatus_e (*const AsmFuncList[])(binTreeNode_t *inNode, FILE *outFile, backInnerData_t *data) = {
     CompAssignment,
@@ -66,9 +44,9 @@ errorStatus_e (*const AsmFuncList[])(binTreeNode_t *inNode, FILE *outFile, backI
     CompSub,
     CompMult,
     CompDiv,
+    CompBegin,
+    CompEnd,
 
-    CompDiv,
-    CompDiv,
     CompDiv,
     CompDiv,
 

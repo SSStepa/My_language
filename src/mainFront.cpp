@@ -3,6 +3,9 @@
 #include "../include/basic.h"
 #include <windows.h>
 
+// предлоги как пустые 
+// подежи для 2/3
+
 int main(int argc, char *const *argv)
 {
     SetConsoleCP(1251);       
