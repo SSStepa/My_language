@@ -417,7 +417,7 @@ errorStatus_e GetExpression(tokenList_t *tokensList, binTreeNode_t **node, inner
     
     binTreeNode_t *val = NULL;
     if (GetTerm(tokensList, node, data) != OK) {
-        RaiseSyntaxErrorDown(tokensList, data, "no expression"); // TODO: getter union setter union
+        RaiseSyntaxErrorDown(tokensList, data, "no expression");
     }
 
     while (TOK_TYPE == RESERVER_T && (TOKEN_RES == TOK_ADD || TOKEN_RES == TOK_SUB)) {

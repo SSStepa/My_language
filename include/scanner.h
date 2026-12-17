@@ -7,6 +7,9 @@
 
 
 // -------------------------------- DSL -----------------------------------------------------
+
+#define CREATE_RES(arg) {RUN_COMMAND(ReservedToken(inTokensList, &tokensAmount, arg, linesAmount,   &SYMB), "PROBLEM WHILE CREATING RES")}
+
 #define NEW_TOK (&((tokensList -> tokensList)[*tokensAmount]))
 #define SYMB ((inStr -> str)[ind])
 // -------------------------------- !DSL -----------------------------------------------------

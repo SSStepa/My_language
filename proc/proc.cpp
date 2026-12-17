@@ -105,7 +105,7 @@ WORK_RES SPU_Init(SPU_t *spu, const char *fileName)
     spu -> IP      = 0;
     spu -> codeLen = 0;
 
-    spu -> RAM = (char *) calloc(RAM_INIT_SIZE, sizeof(char));
+    spu -> RAM = (double *) calloc(RAM_INIT_SIZE, sizeof(char));
 
     if ((statusCode = StackCtor(&(spu -> dataStk), STACK_INIT_CAPACITY)) != OK) {
         return $ERR("ERROR WHILE TRYING TO CONSTRUCT STACK FOR DATA", statusCode);

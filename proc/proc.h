@@ -25,7 +25,7 @@ struct SPU_t {
     stack_t callStk;
     double registers[5];
 
-    char *RAM;
+    double *RAM;
     
     char *code;
     size_t codeLen;

@@ -20,6 +20,7 @@ PUSH 1
 SUB
 PUSH 0
 JE :1
+PUSH BX
 PUSH [0+BX] ; Петя
 PUSH 1
 SUB
@@ -28,12 +29,10 @@ PUSH BX
 ADD
 POP BX
 CALL :Перестрелка
-PUSH BX
-PUSH 3
-SUB
 POP BX
 PUSH AX
 POP [2+BX] ; Соня
+PUSH BX
 PUSH [0+BX] ; Петя
 PUSH 2
 SUB
@@ -42,9 +41,6 @@ PUSH BX
 ADD
 POP BX
 CALL :Перестрелка
-PUSH BX
-PUSH 4
-SUB
 POP BX
 PUSH AX
 POP [3+BX] ; Степа
@@ -62,29 +58,25 @@ PUSH 0
 POP AX
 RET
 :ДжонУик
-PUSH 7
+PUSH 30
 POP [0+BX] ; Киану
+PUSH BX
 PUSH [0+BX] ; Киану
 PUSH 2
 PUSH BX
 ADD
 POP BX
 CALL :Перестрелка
-PUSH BX
-PUSH 2
-SUB
 POP BX
 PUSH AX
 POP [1+BX] ; Джек
+PUSH BX
 PUSH [1+BX] ; Джек
 PUSH 2
 PUSH BX
 ADD
 POP BX
 CALL :показать
-PUSH BX
-PUSH 2
-SUB
 POP BX
 PUSH AX
 POP AX

@@ -17,22 +17,23 @@ errorStatus_e Scanner(const char *inFileName, tokenList_t *inTokensList, string_
         if (tokensAmount == inTokensList -> len) 
             RUN_COMMAND(ReallocTokensList(inTokensList), "PROBLEM WHILE REALLOC TOKENS LIST");
         
-        if (SYMB == NEW_LINE_SYM) linesAmount++; 
-        else if (isspace(SYMB))   continue; // TODO: DSL // TODO: чё-нибудь 
- 
-        else if (SYMB == LPAR_SYM  ) {RUN_COMMAND(ReservedToken(inTokensList, &tokensAmount, TOK_LPAR, linesAmount,   &SYMB), "PROBLEM WHILE CREATING LPAR")}
-        else if (SYMB == RPAR_SYM  ) {RUN_COMMAND(ReservedToken(inTokensList, &tokensAmount, TOK_RPAR, linesAmount,   &SYMB), "PROBLEM WHILE CREATING RPAR")}
-        else if (SYMB == DIVIDE_SYM) {RUN_COMMAND(ReservedToken(inTokensList, &tokensAmount, TOK_DIVIDE, linesAmount, &SYMB), "PROBLEM WHILE CREATING DIVIDE")}
-        else if (SYMB == COMMA_SYM ) {RUN_COMMAND(ReservedToken(inTokensList, &tokensAmount, TOK_COMMA, linesAmount,  &SYMB), "PROBLEM WHILE CREATING COMMA")}
-        
-        else if (SYMB == COMMENT_SYM) {
-            RUN_COMMAND(SkipComment    (inStr, &ind, &linesAmount),                             "PROBLEM WHILE SKIPING COMMENT"  );
-        } 
-        else if (isdigit(SYMB) || SYMB == UN_ADD_SYM || SYMB == UN_SUB_SYM) {
-            RUN_COMMAND(NumberToken    (inStr, inTokensList, &tokensAmount, &ind, linesAmount), "PROBLEM WHILE ADDING NUMBER"    );
-        } 
-        else { 
-            RUN_COMMAND(IdentifierToken(inStr, inTokensList, &tokensAmount, &ind, linesAmount), "PROBLEM WITH FINDING IDENTIFIER");
+        switch (SYMB)
+        {
+            case NEW_LINE_SYM: linesAmount++;        break;
+            case LPAR_SYM:   CREATE_RES(TOK_LPAR);   break;
+            case RPAR_SYM:   CREATE_RES(TOK_RPAR);   break; // DONE: small DSL and switch
+            case DIVIDE_SYM: CREATE_RES(TOK_DIVIDE); break;
+            case COMMA_SYM:  CREATE_RES(TOK_COMMA);  break;
+            case COMMENT_SYM: RUN_COMMAND(SkipComment(inStr, &ind, &linesAmount), "PROBLEM WHILE SKIPING COMMENT"  );
+            default:
+                if      (isspace(SYMB)) continue;
+                else if (isdigit(SYMB) || SYMB == UN_ADD_SYM || SYMB == UN_SUB_SYM) {
+                    RUN_COMMAND(NumberToken(inStr, inTokensList, &tokensAmount, &ind, linesAmount), "PROBLEM WHILE ADDING NUMBER"    );
+                } 
+                else { 
+                    RUN_COMMAND(IdentifierToken(inStr, inTokensList, &tokensAmount, &ind, linesAmount), "PROBLEM WITH FINDING IDENTIFIER");
+                }
+                break;
         }
     }
 
